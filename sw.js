@@ -1,7 +1,7 @@
 // On HTTPS or localhost, remember previously visited pages and photos.
 // Videos stream on demand and stay out of the browser cache managed here.
 const prefix='creature-protocol-'
-const version=prefix+'3'
+const version=prefix+'4'
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(version).then(cache=>cache.addAll([
    './','./index.html','./style.css','./app.js','./photos.js','./rescues.js','./icons.js','./week.js','./creatures.js','./world.js',

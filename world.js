@@ -1,4 +1,4 @@
-// The map is a reward for the ten core missions. Picks never count as stamps.
+// Map discoveries earn a stamp when the explorer chooses to collect it.
 // Each place is one example of where the species lives in the wild.
 const regions = [
   {
@@ -79,7 +79,7 @@ const regions = [
     ]
   }
 ]
-const mapAnimals = regions.flatMap(area=>area.picks.map(pick=>({...pick,region:area.name})))
+const mapAnimals = regions.flatMap(area=>area.picks.map((pick,i)=>({...pick,region:area.name,firstInRegion:i===0})))
 const mapAnimal = id=>mapAnimals.find(a=>a.id===id)
 
 
@@ -140,10 +140,11 @@ function worldArt(){
 }
 
 function mapUnlocked(){
-  return animals.every(stamped)
+  return animalCount()>=tiers[2].at
 }
 function currentPick(){
-  return mapAnimal(state.mapId)||mapAnimal('fennec')
+  const last=mapAnimal(state.mapId)
+  return unlocked(last)?last:mapAnimal('fennec')
 }
 function mapInvite(){
   if(!mapUnlocked())return ''
@@ -171,7 +172,8 @@ function showPick(pick){
     buttons[i].setAttribute('aria-pressed',String(r.name===pick.region))
   })
   // Keep the controls in place when switching animals, including keyboard focus.
-  const nextFocused = document.activeElement===document.querySelector('[data-act="another"]')
+  const restoreFocus=$('#discovery').contains(document.activeElement)
+  const hasAnother=mapAnimals.some(a=>a.region===pick.region&&a!==pick&&unlocked(a))
   $('#discovery').innerHTML=`<div class="pickImage">
       ${photoImage(pick.id)}${heart(pick)}${zoomButton(pick.id)}
     </div>
@@ -181,13 +183,31 @@ function showPick(pick){
         <p class="pickPlace">${icon('MapPin',16)} ${pick.region} · ${pick.place}</p>
         <p>${pick.fact}</p>
       </div>
-      <button class="btn gold" data-act="another">${icon('RefreshCw',20)} Another animal</button>
+      ${stamped(pick)?`<div class="pickCollected">${icon('CheckCircle2',20)} Stamp collected · ${animalCount()} of ${catalog.length}</div>`:
+        `<button class="btn gold" data-act="collectPick">${icon('Medal',20)} Collect stamp</button>`}
+      ${hasAnother?`<button class="${stamped(pick)?'btn gold':'link'}" data-act="another">${icon('RefreshCw',19)} Another animal</button>`:
+        stamped(pick)?`<button class="btn gold" data-act="another">Next region ${icon('ArrowRight',19)}</button>`:''}
     </div>`
-  if(nextFocused)$('[data-act="another"]').focus({preventScroll:true})
+  if(restoreFocus)$('.pickText button').focus({preventScroll:true})
+}
+function collectPick(){
+  const pick=currentPick()
+  if(!unlocked(pick)||stamped(pick))return
+  state.stamps.push(pick.id)
+  save()
+  showPick(pick)
+  const count=animalCount()
+  if(count===tiers[3].at)announce('Tier 3 unlocked! Meet a second animal in every region.',3600)
+  if(count===catalog.length)announce('You collected every animal stamp!',3600)
 }
 function choosePick(area){
   const current=currentPick()
-  const choices=mapAnimals.filter(a=>a.region===(area?.name||current.region))
+  let choices=mapAnimals.filter(a=>a.region===(area?.name||current.region)&&unlocked(a))
+  if(!area&&choices.length===1){
+    const others=mapAnimals.filter(a=>a.region!==current.region&&unlocked(a))
+    choices=others.filter(a=>!stamped(a))
+    if(!choices.length)choices=others
+  }
   const pick=choices[(choices.indexOf(current)+1)%choices.length]
   state.mapId=pick.id
   save()
@@ -201,6 +221,6 @@ function choosePick(area){
 }
 function mapCredits(){
   return `<h3>World map</h3>
-    <p>Collect all ten mission stamps to unlock the map. Each animal is a suggestion to explore next. The map shows one region for each species, even if it lives in several places.</p>
+    <p>Collect all ten mission stamps to unlock the map. Read a discovery and tap Collect stamp to count that animal once. At 15 animals a second pick opens in each region. The map shows one region for each species, even if it lives in several places.</p>
     <ul>${mapAnimals.map(a=>`<li>${a.name} · <a href="${a.source[1]}" target="_blank" rel="noopener noreferrer">${a.source[0]}</a></li>`).join('')}</ul>`
 }

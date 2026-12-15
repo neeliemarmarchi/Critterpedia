@@ -42,7 +42,7 @@ nav .icon{stroke-width:2.45}
 #sound[aria-pressed=true]{background:var(--mint);color:var(--leaf)}
 main{padding-top:30px;padding-bottom:28px}
 .feature,.card,.seal,.lessonImage{isolation:isolate;position:relative;overflow:hidden}
-.art,.scene,.scene:after,.card a:after{position:absolute;inset:0;display:block;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat}
+.art,.scene,.scene:after,.card :is(a,.lockedCard):after{position:absolute;inset:0;display:block;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat}
 .feature{border-radius:34px;color:white;background:#003a4b;display:flex;align-items:center;min-height:clamp(410px,36.4vw,456px);padding:40px 5%;box-shadow:0 5px 0 #122f290c,0 10px 26px #082c2910}
 .scene{z-index:-1;overflow:hidden}
 .scene:after{content:"";background:linear-gradient(90deg,rgba(0,33,54,.41) 0%,rgba(0,38,52,.24) 34%,transparent 62%)}
@@ -80,9 +80,9 @@ main{padding-top:30px;padding-bottom:28px}
 .link{font-weight:560;color:var(--leaf);gap:7px;font-size:18px;min-height:44px;width:fit-content}
 .cards,.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
 .card{background:#214e42;border-radius:23px;aspect-ratio:1/1.05;box-shadow:0 4px 0 #12392c12,0 6px 14px #31382d0c}
-.card a{display:flex;position:absolute;inset:0;align-items:end;padding:17px;color:white}
+.card :is(a,.lockedCard){display:flex;position:absolute;inset:0;align-items:end;padding:17px;color:white}
 .card .art{aspect-ratio:1;inset:auto;top:45%;left:50%;width:108%;transform:translate(-50%,-45%);transition:transform .32s}
-.card a:after{content:"";background:linear-gradient(0deg,rgba(3,22,28,.87),rgba(3,22,28,.35) 24%,transparent 49%)}
+.card :is(a,.lockedCard):after{content:"";background:linear-gradient(0deg,rgba(3,22,28,.87),rgba(3,22,28,.35) 24%,transparent 49%)}
 .card .name{z-index:1;font-size:clamp(21px,1.92vw,26px);font-weight:590;line-height:1.06;letter-spacing:.002em;text-shadow:0 2px 5px #001d2557;text-wrap:balance}
 .card:focus-within{outline:3px solid #2d89bd;outline-offset:3px}
 .earned,.seal span:not(.art){display:grid;place-items:center;background:var(--leaf);color:white;width:30px;height:30px;border-radius:50%;border:2px solid white;position:absolute;z-index:1}
@@ -114,12 +114,7 @@ input[type=search]{min-width:0;width:100%;height:46px;font-size:17px;border:0;ou
 .dossier details p{padding:6px 0 15px}
 .passportTop{background:var(--leaf);color:white;padding:34px;gap:25px;border-radius:26px;margin:24px auto 40px}
 .passportTop .avatar{width:96px;height:96px}
-.passportTop p{margin:6px 0 10px}
 .passportTop>:last-child{margin-left:auto}
-progress{display:block;height:12px;max-width:100%;border:0;border-radius:15px;background:#0f4434;appearance:none}
-progress::-webkit-progress-bar{background:#0f4434;border-radius:15px}
-progress::-webkit-progress-value{background:var(--gold);border-radius:15px}
-progress::-moz-progress-bar{background:var(--gold);border-radius:15px}
 .library>p{margin-top:8px;color:var(--muted)}
 .stamps{margin-top:30px;row-gap:32px}
 .stamp{text-align:center;font-size:20px;font-weight:550;text-wrap:balance}
@@ -207,7 +202,7 @@ dialog::backdrop{background:#0428209e;backdrop-filter:blur(6px)}
   .feature{padding-inline:4.6%}
   .top{height:77px}
   .controls{gap:12px}
-  .card a{padding:13px}
+  .card :is(a,.lockedCard){padding:13px}
   .feature p{max-width:48%}
 }
 @media(max-width:955px){
@@ -280,7 +275,7 @@ dialog::backdrop{background:#0428209e;backdrop-filter:blur(6px)}
   .shelf::-webkit-scrollbar{display:none}
   .shelf .card{flex:none;width:clamp(143px,39vw,196px);scroll-snap-align:start;aspect-ratio:1/1.12}
   .shelf .card:last-child{display:block}
-  .card a{padding:12px}
+  .card :is(a,.lockedCard){padding:12px}
   .card .art{width:115%}
   .card .name{font-size:clamp(18px,5.1vw,22px)}
   .mystery{padding:20px;gap:18px;margin-top:12px;border-radius:19px}
@@ -530,7 +525,7 @@ img.art{image-rendering:auto}
 .bigText .dialogPad h2{font-size:2.2rem}
 .bigText .settings{width:min(540px,100% - 24px)}
 .bigText .card .name{font-size:clamp(23px,2.2vw,30px)}
-.bigText .card a:after{background:linear-gradient(0deg,#03161cf2,#03161c80 39%,transparent 75%)}
+.bigText .card :is(a,.lockedCard):after{background:linear-gradient(0deg,#03161cf2,#03161c80 39%,transparent 75%)}
 .bigText .feature .btn,.bigText .stepActions .btn,.bigText .btn.green{font-size:1.35rem}
 .bigText :is(.btn,.link){white-space:normal;text-align:center;padding-block:10px}
 .bigText .sectionTitle .link{flex-shrink:0}
@@ -593,7 +588,7 @@ img.art{image-rendering:auto}
   .bigText .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .bigText .card{aspect-ratio:1/1.25}
   .bigText .card .name{font-size:21px}
-  .bigText .card a{padding:11px}
+  .bigText .card :is(a,.lockedCard){padding:11px}
   .bigText .sectionTitle .link{font-size:1.06rem;gap:4px}
   .bigText .weekPanel>div:not(.avatar){flex-basis:65%}
   .bigText .lessonText{padding-inline:16px}
@@ -719,4 +714,86 @@ html.colorblind{
 @media(forced-colors:active){
  .world button[aria-pressed=true] span{outline:3px solid Highlight;text-decoration:underline}
  .world .land{fill:Canvas;stroke:CanvasText}
+}
+
+/* Locked animals are still buttons so children can ask how to unlock them. */
+.lockedTier{--purple:#554671;--mist:#eee8f8;margin-top:32px}
+.lockedTier h2{display:flex;align-items:center;gap:9px;color:var(--purple);font-size:26px;flex-wrap:wrap}
+.lockedTier h2 span{background:var(--mist);padding:7px 13px;border-radius:25px;font:850 16px/1.15 Nunito,system-ui,sans-serif;letter-spacing:0}
+.library .lockedTier .cards{margin-top:14px}
+.card.locked{background:#746389}
+.card.locked:focus-within:not(:has(:focus-visible)){outline:none}
+.lockedCard{width:100%;height:100%;text-align:left}
+.locked .art{filter:grayscale(1);opacity:.65;mix-blend-mode:luminosity}
+.card.locked .lockedCard:after{background:linear-gradient(0deg,#2c2145f7,#4636599c 30%,#77639436 70%)}
+.padlock{position:absolute;display:grid;place-items:center;right:12px;top:12px;width:36px;height:36px;color:#4b3b68;background:#f8f4ff;border-radius:50%;box-shadow:0 2px 6px #150f3444;z-index:1}
+.padlock .icon,.lockedTier h2 .icon{stroke-width:2.7}
+.stampLocked{align-self:start;color:#625477}
+.stampLocked .seal{background:#dad3ea;outline-color:#9486ab}
+.stampLocked .seal span{background:#625477}
+.bigText .lockedTier h2 span{font-size:18px}
+.bigText .card.locked .lockedCard:after{background:linear-gradient(0deg,#201830fa,#302242bf 44%,transparent 80%)}
+.colorblind .lockedTier{--purple:#193458;--mist:#d9eaff}
+.colorblind .padlock,.colorblind .stampLocked .seal span{color:white;background:#193458;border:2px solid white}
+.colorblind .stampLocked{color:var(--ink)}
+#message:not(:empty){line-height:1.35;text-wrap:balance;max-width:min(90%,390px)}
+body:has(.atlas) #message:not(:empty){top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+.pickCollected{color:var(--leaf);display:flex;gap:7px;align-items:center;margin-top:11px;font-weight:900}
+.pickText .link{margin:8px auto -5px}
+
+/* Passport milestones */
+.passportTop{flex-wrap:wrap;gap:20px 24px;padding:26px 30px}
+.passportTop .avatar{width:80px;height:80px}
+.explorerLevel p{font-size:19px;margin:4px 0 0;line-height:1.15}
+.explorerLevel strong{color:var(--gold);font:650 1.4em/1 var(--heading)}
+.levelProgress{min-width:300px;flex:1;padding:0 8px}
+.levelTrack{position:relative;display:flex;justify-content:space-between;align-items:flex-start;--marker:62px}
+.trail{flex:1;height:9px;background:#0004;overflow:hidden;margin:16px calc(19px - var(--marker)/2) 0}
+.trail>div{background:var(--gold);height:100%;border-radius:0 6px 6px 0}
+.milestone{display:grid;justify-items:center;gap:5px;position:relative;width:var(--marker)}
+.milestone span{border-radius:50%;height:40px;width:40px;display:grid;place-items:center;font:640 20px/1 var(--heading);background:#0a4737;color:#fff;border:2px solid #bbdbcf}
+.milestone b{font-weight:800;font-size:15px;line-height:1.25}
+.milestone.upNext span{border-color:var(--gold);border-style:dashed}
+.milestone.reached span{background:var(--gold);color:#153c30;border-color:var(--gold);box-shadow:0 3px 0 #0002}
+.milestone.reached .icon{fill:currentColor}
+.milestone.reached b{color:var(--gold)}
+.levelProgress p{font-weight:800;text-align:center;margin:14px auto 0;font-size:16px;line-height:1.35;text-wrap:balance}
+.levelProgress p .icon{vertical-align:-2px;margin-right:3px}
+.bigText .milestone b{font-size:17px}
+.colorblind .milestone:not(.reached) span{background:#072a4b}
+.colorblind .milestone.reached span{color:#102845}
+@media(max-width:1100px){
+ .passportTop{display:grid;grid-template-columns:auto 1fr auto}
+ .levelProgress{grid-column:1/-1;grid-row:2;justify-self:center;width:min(540px,100%)}
+}
+@media(max-width:750px){
+ .lockedTier{margin-top:26px}
+ .lockedTier h2{font-size:22px;gap:7px}
+ .lockedTier h2 span{font-size:14px;padding:6px 10px}
+ .library .lockedTier .cards{margin-top:12px}
+ .padlock{top:10px;right:10px;width:32px;height:32px}
+ .passportTop{grid-template-columns:auto 1fr;padding:19px 18px 22px;gap:18px 15px}
+ .passportTop .avatar{width:64px;height:64px}
+ .passportTop .btn{grid-column:1/-1;width:min(100%,410px);margin:0 auto}
+ .levelProgress{min-width:0;width:min(100%,440px);padding:0}
+ .levelTrack{--marker:56px}
+ .passportTop .explorerLevel p{font-size:18px;margin:4px 0 0}
+ .levelProgress p{font-size:15px;margin-top:11px}
+ .bigText .passportTop .explorerLevel p{font-size:21px}
+ .bigText .passportTop .levelProgress p{font-size:18px}
+}
+@media(max-width:389px){
+ .passportTop{padding:16px 13px 20px;gap:16px 12px}
+ .passportTop .avatar{width:52px;height:52px}
+ .milestone b{font-size:14px}
+ .bigText .milestone b{font-size:16px}
+}
+@media(max-width:545px){
+ #results .card:nth-child(odd):last-child:not(:only-child){grid-column:1/-1;aspect-ratio:2.25}
+}
+@media(forced-colors:active){
+ .locked .art{mix-blend-mode:normal}
+ .milestone span,.padlock{border:2px solid ButtonText}
+ .milestone.reached span{border-color:Highlight}
+ .trail>div{border-block:3px solid Highlight}
 }

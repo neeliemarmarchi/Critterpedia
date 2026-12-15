@@ -26,20 +26,39 @@ function applyPreferences(){
   for (const {key} of preferences) document.documentElement.classList.toggle(key,state[key])
   if (state.calm) $('video',main)?.pause()
 }
+// All progress comes from distinct animal stamps, including those from older versions.
+// Each region has a first discovery at 10 and another at 15.
+const tiers = [
+  {at:0, list:animals.slice(0,5)},
+  {at:5, list:animals.slice(5)},
+  {at:10, list:mapAnimals.filter(a=>a.firstInRegion)},
+  {at:15, list:mapAnimals.filter(a=>!a.firstInRegion)}
+]
+const catalog=tiers.flatMap(t=>t.list)
+const unlockAt=new Map(tiers.flatMap(t=>t.list.map(a=>[a.id,t.at])))
+const animalCount=()=>catalog.filter(stamped).length
+const unlocked=a=>!!a && (stamped(a)||animalCount()>=unlockAt.get(a.id))
+const tierName=i=>i?'Tier '+i:'Starter'
+function explainLock(id){
+  const text=`This animal will unlock when you reach ${unlockAt.get(id)} animals.`
+  announce(text,3800)
+  if(state.auto){stopReading();speak(text)}
+}
 applyPreferences()
 save()
 $('#settings').innerHTML=icon('Settings',23)
 let today, tomorrow, current, page, step, query = '', filter = 'All', toastTimer
 function refreshDay(){
   const index = Math.max(0, day()-state.first)
-  today = animals[index % animals.length]
-  tomorrow = animals[(index+1) % animals.length]
+  const available = animals.filter(unlocked)
+  today = available[index % available.length]
+  tomorrow = available[(index+1) % available.length]
 }
 refreshDay()
-function announce(message){
+function announce(message,duration=2500){
   clearTimeout(toastTimer)
   $('#message').textContent = message
-  toastTimer = setTimeout(()=>$('#message').textContent='',2500)
+  toastTimer = setTimeout(()=>$('#message').textContent='',duration)
 }
 function picture(animal,alt=false){
   const id=animal?.id||'ranger'
@@ -123,9 +142,13 @@ function heart(a){
   return `<button class="heart circle" data-act="save" data-id="${a.id}" aria-label="Favorite ${a.name}" aria-pressed="${isSaved(a)}">${icon('Heart',22)}</button>`
 }
 function card(a){
-  const onMap=!!mapAnimal(a.id)
-  return `<article class="card"><a href="#${onMap?'map':'animal'}/${a.id}" aria-label="${a.name}">${picture(a)}
-    ${onMap?'<span class="earned">'+icon('Globe2',19)+'</span>':stamped(a)?'<span class="earned">'+icon('Check',17)+'</span>':''}<span class="name">${a.name}</span></a>${heart(a)}</article>`
+  if(!unlocked(a))return `<article class="card locked">
+    <button class="lockedCard" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">
+      ${picture(a)}<span class="padlock">${icon('LockKeyhole',18)}</span><span class="name">${a.name}</span>
+    </button></article>`
+  const badge=stamped(a)?'Check':a.region?'Globe2':''
+  return `<article class="card"><a href="#${a.region?'map':'animal'}/${a.id}" aria-label="${a.name}">${picture(a)}
+    ${badge?'<span class="earned">'+icon(badge,18)+'</span>':''}<span class="name">${a.name}</span></a>${heart(a)}</article>`
 }
 const rays = '<svg class="rays" aria-hidden="true" viewBox="0 0 50 50"><path fill="#ffda53" d="M5 27Q2 26 5 18L10 4Q14 -1 19 4Q21 7 15 14L8 25ZM16 34Q13 32 18 27L37 12Q43 9 46 15Q48 20 40 22L20 33ZM19 42Q18 39 24 39L42 37Q49 37 47 44Q46 48 39 46Z"/></svg>'
 function action(a){
@@ -152,9 +175,9 @@ function feature(a, daily){
   </section>`
 }
 function todayPage(){
-  const picks = ['cheetah','axolotl','shark','cobra','frog','shrimp'].map(byId).filter(a=>a!==today).slice(0,5)
+  const picks = animals.filter(a=>a!==today&&unlocked(a)).slice(0,5)
   return feature(today,true)+mapInvite()+`
-    ${state.focus ? weekPanel(byId(state.focus),true) : ''}
+    ${unlocked(byId(state.focus)) ? weekPanel(byId(state.focus),true) : ''}
     ${rescueShelf()}
     <section class="homeBrowse">
       <div class="sectionTitle"><h2>${icon('Binoculars',31)} Explore creatures</h2><a class="link" href="#explore">View all ${icon('ArrowRight',19)}</a></div>
@@ -167,14 +190,23 @@ function todayPage(){
     </aside>`
 }
 function filteredAnimals(){
-  const collection = mapUnlocked() ? animals.concat(mapAnimals) : animals
-  return collection.filter(a=>(page!=='favorites'||isSaved(a)) &&
+  return catalog.filter(a=>(page!=='favorites'||isSaved(a)) &&
     (filter==='All'||filter===a.group) &&
     [a.name,a.kind,a.group,a.place,a.region].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
 }
 function drawGrid(){
   const list = filteredAnimals()
-  $('#results').innerHTML = list.length ? list.map(card).join(''):`
+  const available = list.filter(unlocked)
+  const locked = list.filter(a=>!unlocked(a))
+  const cards=items=>items.length?`<div class="cards">${items.map(card).join('')}</div>`:''
+  const lockedGroups=tiers.map((tier,i)=>{
+    const group=locked.filter(a=>unlockAt.get(a.id)===tier.at)
+    return group.length?`<section class="lockedTier">
+      <h2>${icon('LockKeyhole',21)}${tierName(i)} <span>Unlock at ${tier.at} animals</span></h2>
+      ${cards(group)}
+    </section>`:''
+  }).join('')
+  $('#results').innerHTML = list.length ? cards(available)+lockedGroups:`
     <div class="empty noMatches"><h2>No creatures found</h2>
     <img src="assets/axolotl-search.png" width="720" height="480" alt="A puzzled axolotl with a magnifying glass finds only sand and seaweed.">
     <button class="link" data-act="clear">${icon('RotateCcw',18)} Clear search and filters</button></div>`
@@ -188,7 +220,7 @@ function library(){
     ${!fav?mapInvite():''}
     ${fav&&!state.saved.length?`<div class="empty">${icon('Heart',42)}<h2>Who do you love?</h2>
     <p>Tap a heart on any creature to save it here.</p><a class="btn green" href="#explore">Explore creatures ${icon('ArrowRight')}</a></div>`:
-    '<div class="cards" id="results" aria-live="polite"></div>'}
+    '<div id="results" aria-live="polite"></div>'}
   </section>`
 }
 function weekPanel(a,showArt=false){
@@ -228,24 +260,50 @@ function startWeek(){
   state.weeks[current.id] ||= {start:day(),done:[]}
 }
 
+function levelProgress(n){
+  const goal=tiers.findIndex(t=>t.at>n)
+  const remaining=goal<0?0:tiers[goal].at-n
+  const max=tiers.at(-1).at
+  const message=goal<0 ? (n===catalog.length?'All stamps collected!':'All tiers unlocked!') :
+    `${remaining} more animal${remaining===1?'':'s'} to unlock ${tierName(goal)}`
+  return `<div class="levelProgress">
+    <div class="levelTrack" role="progressbar" aria-label="Tier progress" aria-valuemin="0" aria-valuemax="${max}"
+      aria-valuenow="${Math.min(n,max)}" aria-valuetext="${n} animals. ${message}">
+      ${tiers.map((tier,i)=>{
+        const previous=tiers[i-1]?.at
+        const fill=i?Math.max(0,Math.min(1,(n-previous)/(tier.at-previous))):0
+        return `${i?`<div class="trail"><div style="width:${fill*100}%"></div></div>`:''}
+          <div class="milestone ${n>=tier.at?'reached':''} ${i===goal?'upNext':''}">
+            <span>${tier.at||icon('PawPrint',20)}</span>
+            <b>${tierName(i)}</b>
+          </div>`
+      }).join('')}
+    </div>
+    <p>${icon(goal<0?'Trophy':'LockKeyhole',17)} ${message}</p>
+  </div>`
+}
+function passportStamp(a){
+  const locked=!unlocked(a)
+  const stamp=`<div class="seal">${picture(a)}${stamped(a)||locked?'<span>'+icon(locked?'LockKeyhole':'Check',18)+'</span>':''}</div>${a.name}`
+  if(locked)return `<button class="stamp stampLocked" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">${stamp}</button>`
+  return `<a class="stamp ${stamped(a)?'won':''}" href="#${a.region?'map':'animal'}/${a.id}" aria-label="${a.name}, ${stamped(a)?'collected':'not collected'}">${stamp}</a>`
+}
 function passport(){
-  const n = animals.filter(stamped).length
-  const next = animals.find(a=>!stamped(a))
+  const n = animalCount()
+  const next = animals.find(a=>unlocked(a)&&!stamped(a))
   return `<section class="library">
     <h1>My passport</h1>
     <div class="passportTop">
       <div class="avatar">${picture(byId(state.avatar))}</div>
-      <div><h2>${n===animals.length?'Wildlife expert':n>=5?'Senior explorer':'Junior explorer'}</h2>
-      <p>${n} of ${animals.length} stamps collected</p>
-      <progress aria-label="Stamps collected" max="${animals.length}" value="${n}"></progress></div>
+      <div class="explorerLevel"><h2>${n>=tiers[3].at?'World explorer':n>=tiers[2].at?'Wildlife expert':n>=tiers[1].at?'Senior explorer':'Junior explorer'}</h2>
+      <p>Animal count: <strong>${n}</strong></p></div>
+      ${levelProgress(n)}
       ${next?`<a class="btn gold" href="#mission/${next.id}">${n?'Next mission':'Start mission'} ${icon('ArrowRight')}</a>`:'<a class="btn gold" href="#map">'+icon('Globe2',22)+' World map '+icon('ArrowRight')+'</a>'}
     </div>
     ${rescueBadges()}
     <h2>Creature stamps</h2>
-    <p>${n===animals.length?'You collected every stamp! Tap one to visit again.':'Finish a mission to earn its stamp. Tap any animal to explore.'}</p>
-    <div class="stamps">${animals.map(a=>`<a class="stamp ${stamped(a)?'won':''}" href="#animal/${a.id}" aria-label="${a.name}, ${stamped(a)?'collected':'not collected'}">
-        <div class="seal">${picture(a)}${stamped(a)?'<span>'+icon('Check',18)+'</span>':''}</div>${a.name}
-    </a>`).join('')}</div>
+    <p>${n===catalog.length?'Tap a stamp to visit again.':mapUnlocked()?`${n} of ${catalog.length} collected. Meet animals on the map and tap Collect stamp.`:'Finish a mission to earn a stamp. Each animal counts once.'}</p>
+    <div class="stamps">${catalog.map(passportStamp).join('')}</div>
   </section>`
 }
 function backLink(){
@@ -275,7 +333,7 @@ const steps = ['Fun fact 1','Fun fact 2','Fun fact 3','Watch closely','Science l
 const forward = ['Next fact','Next fact','See it in action','How it works','Take the quiz']
 function mission(a,earnedStamp){
   const done = step === steps.length
-  const unlocked = earnedStamp && mapUnlocked()
+  const unlockMap = earnedStamp && mapUnlocked()
   const [title,body] = step<3 ? a.facts[step] : step===3 ? ['Watch closely',a.watch] :
     step===4 ? a.lab : step===5 ? [a.quiz[0],''] : ['Mission complete!',a.name+' stamp collected!']
   const offset = (animals.indexOf(a)+1)%3
@@ -295,8 +353,11 @@ function mission(a,earnedStamp){
         ${body?'<p>'+body+'</p>':''}
         ${step===3?videoInfo(a):''}
         ${step===5?`<div class="answers">${choices.map((v,i)=>`<button data-act="answer" data-id="${v}"><b>${'ABC'[i]}</b>${a.quiz[v+1]}</button>`).join('')}</div><div role="status" id="response"></div>`:''}
-        ${unlocked?`<div class="mapReward"><h2>World map unlocked!</h2>
-          <p>All ${animals.length} stamps! Pick a place to find your next animal.</p>
+        ${earnedStamp&&animalCount()===tiers[1].at?`<div class="mapReward"><h2>Tier 1 unlocked!</h2>
+          <p>Five new animals are ready to explore.</p>
+          <a class="btn gold" href="#explore">Meet them ${icon('ArrowRight',20)}</a></div>`:''}
+        ${unlockMap?`<div class="mapReward"><h2>Tier 2 unlocked!</h2>
+          <p>All ${animals.length} missions complete! Find your next animal on the world map.</p>
           <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
         ${done?`<div class="try"><strong>${icon('Lightbulb',19)} Try it yourself</strong><p>${a.try}</p></div>
           <div class="actions"><a class="btn green" href="#passport">My passport ${icon('BookOpen',20)}</a>
@@ -389,7 +450,7 @@ function credits(){
     <br>Video · ${link(name,source)} by ${author} · ${licenseLink(license)}</li>`
   }
   modal(`<div class="dialogPad"><h2 id="dialogTitle">For grown-ups</h2>
-    <p>There are ten missions. Each new explorer starts with the octopus. The featured creature changes each day, then the cycle repeats. Explore always has the full collection.</p>
+    <p>Each new explorer starts with five missions. Finish all five to open five more. The featured creature rotates daily among unlocked missions. Each animal counts once. Rescue badges and weekly activities are separate.</p>
     <p>${permanent?'Favorites, progress and settings stay in this browser.':'Browser storage is off. Progress may disappear when you leave.'} No sign-in, ads or tracking. Read-aloud uses your device’s speech service.</p>
     <h3>Original rescue stories</h3>
     <p>These are short retellings of published accounts, not live updates or partnerships. The links below go to the organizations’ websites and may include difficult topics. Only Rosa’s photo shows the individual in the story.</p>
@@ -429,10 +490,9 @@ function speak(text){
     page==='story'?[current.name,current.species,current.organization,current.title,...current.story,current.question,$('.storyBody details[open]')?current.answer:''].join('. '):
     page==='today'?today.name+'. '+today.hook+' Start mission or watch video. Explore rescue stories about '+rescues.map(r=>r.name).join(', ')+'. Tomorrow’s mystery. '+tomorrow.clue:
     page==='animal'?current.name+'. '+current.hook+' '+[...document.querySelectorAll('.dossier details[open]')].map(el=>el.innerText).join(' '):
-    page==='map' ? ['World map. Tap a place to meet a new animal.', $('.pickText>div').innerText, 'Tap Another animal to see a different pick.'].join('. '):
-    page==='passport' && mapUnlocked() ? 'All stamps collected! Open the world map to find a new animal.':
-    page==='passport' ? `You have collected ${state.stamps.length} of ten stamps. Tap a creature to start a mission.`:
-    [$('h1').innerText,...filteredAnimals().map(a=>a.name),$('.empty')?.innerText].filter(Boolean).join('. '))
+    page==='map' ? ['World map. Tap a place to meet a new animal.', $('.pickText').innerText].join('. '):
+    page==='passport' ? $('.passportTop').innerText:
+    [$('h1').innerText,...filteredAnimals().map(a=>a.name+(unlocked(a)?'':', unlocks at '+unlockAt.get(a.id)+' animals')),$('.empty')?.innerText].filter(Boolean).join('. '))
   const u = new SpeechSynthesisUtterance(content)
   voice=u
   u.lang='en-US'
@@ -450,8 +510,15 @@ function render(){
   closePopup()
   stopReading()
   refreshDay()
-  const [route,id] = location.hash.slice(1).split('/')
+  let [route,id] = location.hash.slice(1).split('/')
   const prior = page
+  const requested=route==='map'?mapAnimal(id):['mission','animal','week'].includes(route)?byId(id):null
+  if(requested&&!unlocked(requested)){
+    explainLock(id)
+    route='explore'
+    id=undefined
+    history.replaceState({},'','#explore')
+  }
   current = route==='story'?rescues.find(r=>r.id===id):byId(id)
   if(route==='map'){
     page=mapUnlocked()?'map':'passport'
@@ -502,6 +569,8 @@ document.addEventListener('click',e=>{
   if(!b)return
   const {act,id}=b.dataset
   switch(act){
+    case 'locked':explainLock(id);break
+    case 'collectPick':collectPick();break
     case 'region':choosePick(regions[id]);break
     case 'another':choosePick();break
     case 'read': voice?stopReading():speak();break
@@ -589,7 +658,11 @@ window.addEventListener('hashchange',render)
 window.addEventListener('pagehide',stopReading)
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stopReading();$('video')?.pause()}
-  else if(page==='today'&&today!==animals[Math.max(0,day()-state.first)%animals.length])render()
+  else if(page==='today'){
+    const previous=today
+    refreshDay()
+    if(today!==previous)render()
+  }
 })
 render()
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(()=>{})
