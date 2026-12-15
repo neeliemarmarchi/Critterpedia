@@ -155,5 +155,96 @@ const photos = {
     "author": "Christian Mehlführer (Chmehl), edited by Böhringer",
     "license": "CC BY 2.5",
     "alt": "A red panda at Schönbrunn Zoo."
+  },
+  "bison": {
+    "file": "American_bison_k5680-1.jpg",
+    "author": "Jack Dykinga",
+    "license": "Public domain",
+    "alt": "A shaggy American bison with short curved horns stands in a meadow.",
+    "position": "65% 38%"
+  },
+  "arctic": {
+    "file": "Arctic_fox_(6375652473)_(cropped).jpg",
+    "author": "Emma",
+    "license": "CC BY 2.0",
+    "alt": "A white Arctic fox curls up on the snow.",
+    "position": "35% 41%"
+  },
+  "capy": {
+    "file": "Capybaracropped.jpg",
+    "author": "Giles Laurent",
+    "license": "CC BY-SA 4.0",
+    "alt": "A capybara sits beside the water.",
+    "position": "39% 42%"
+  },
+  "jaguar": {
+    "file": "Standing_jaguar.jpg",
+    "author": "USFWS",
+    "license": "Public domain",
+    "alt": "A spotted jaguar looks toward the camera from a log.",
+    "position": "83% 43%"
+  },
+  "puffin": {
+    "file": "Puffin_(Fratercula_arctica).jpg",
+    "author": "Charles J. Sharp / Sharp Photography",
+    "license": "CC BY-SA 4.0",
+    "alt": "An Atlantic puffin stands on a rock with its bright orange feet.",
+    "position": "50% 18%"
+  },
+  "hedgehog": {
+    "file": "Erinaceus_europaeus_LC0119.jpg",
+    "author": "Jörg Hempel",
+    "license": "CC BY-SA 2.0 de",
+    "alt": "A European hedgehog noses through fallen leaves.",
+    "position": "38% 61%"
+  },
+  "fennec": {
+    "file": "Fennec_Fox_Vulpes_zerda.jpg",
+    "author": "Drew Avery",
+    "license": "CC BY 2.0",
+    "alt": "A sandy-colored fennec fox lifts two enormous ears.",
+    "position": "28% 35%"
+  },
+  "giraffe": {
+    "file": "Zoo_de_Vincennes,_Paris,_France_April_2014_(7),_crop.jpg",
+    "author": "Rog01",
+    "license": "CC BY-SA 2.0",
+    "alt": "A giraffe stands tall under leafy branches.",
+    "position": "36% 3%"
+  },
+  "snow": {
+    "file": "Irbis4.JPG",
+    "author": "Irbis1983",
+    "license": "Public domain",
+    "alt": "A snow leopard holds its long tail curled beside its body.",
+    "position": "36% 12%"
+  },
+  "platypus": {
+    "file": "Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
+    "author": "Charles J. Sharp / Sharp Photography",
+    "license": "CC BY-SA 4.0",
+    "alt": "A swimming platypus with its wide bill just above the surface.",
+    "position": "31% 61%"
+  },
+  "wombat": {
+    "file": "Vombatus_ursinus_-Maria_Island_National_Park.jpg",
+    "author": "JJ Harrison",
+    "license": "CC BY-SA 3.0",
+    "alt": "A round bare-nosed wombat with small ears walks on short legs.",
+    "position": "36% 50%"
+  },
+  "emperor": {
+    "file": "Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg",
+    "author": "Ian Duffy",
+    "license": "CC BY 2.0",
+    "alt": "A fluffy gray chick stands between two adult emperor penguins.",
+    "position": "50% 18%"
+  },
+  "weddell": {
+    "file": "Curious_Weddel_Seal.jpg",
+    "author": "Vassil Tzvetanov",
+    "license": "CC BY 2.0",
+    "alt": "A Weddell seal looks straight at the camera.",
+    "position": "49% 46%"
   }
 }

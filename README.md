@@ -2,6 +2,12 @@
 
 Discover an animal each day with real wildlife photos, short videos, science activities, and a quiz. Collect passport stamps, follow rescue stories, or spend a week exploring a favorite species.
 
+## World map
+
+Collect all ten animal mission stamps to unlock a world map in Passport, Today and Explore. Tap any of the seven regions to discover an animal and choose **Another animal** for a second pick. The 14 bonus animals also appear in Explore with a globe symbol. Save them to Favorites with the heart.
+
+The map is a simplified illustration. Each recommendation highlights one place where the animal lives. Picks are curated in [world.js](world.js) with links to the source of each fact. The last pick is saved in the browser. No location access is needed.
+
 ## Try it
 
 Open `index.html` or serve this folder with a local static web server. No build step, API keys, or account are needed. For GitHub Pages choose **Deploy from a branch**, **main**, and **/ (root)**.

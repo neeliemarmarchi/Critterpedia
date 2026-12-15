@@ -638,3 +638,85 @@ html.colorblind{
   animation:none!important;transition:none!important;scroll-behavior:auto!important
 }
 .calm .btn,.calm .circle,.calm .card,.calm .card img.art,.calm .storyLink img{transform:none!important}
+
+/* The world map becomes available after the last mission stamp. */
+.mapInvite{display:flex;align-items:center;gap:16px;background:var(--mint);border-radius:21px;padding:14px 22px;margin-top:22px;color:var(--leaf)}
+.mapInvite strong{display:block;font:630 23px/1.15 var(--heading);color:var(--ink)}
+.mapInvite>.icon:last-child{margin-left:auto;stroke-width:3}
+.mapReward{margin-top:18px}
+.mapReward h2{font-size:26px;color:var(--leaf)}
+.mapReward p{margin:6px 0 15px}
+.mapReward .btn,.pickText .btn,.passportTop .btn{white-space:normal;max-width:100%;padding-block:10px}
+.atlas>p{margin:5px 0 20px}
+.mapAndPick{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(330px,1fr);gap:24px;align-items:start}
+.world{position:relative;isolation:isolate;aspect-ratio:720/470;background:linear-gradient(#c4edf1,#9ae1e5 60%,#c7edee);border-radius:28px;box-shadow:0 4px #196f761c;container-type:inline-size}
+.oceans{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.land{fill:#95d17d;stroke:#f8ffe8;stroke-width:5;paint-order:stroke;cursor:pointer}
+.land[data-region="1"]{fill:#74c592}
+.land[data-region="2"]{fill:#a6d890}
+.land[data-region="3"]{fill:#f4c983}
+.land[data-region="4"]{fill:#b9d979}
+.land[data-region="5"]{fill:#e9ba83}
+.land[data-region="6"]{fill:#f6ffff;stroke:#d4f8ff}
+.land.chosen{fill:var(--gold);stroke:var(--leaf);stroke-width:6}
+.world button{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:46px;display:grid;place-items:center;border-radius:14px;font:610 clamp(13px,3.68cqw,21px)/1.03 var(--heading)}
+.world button span{display:block;width:min-content;padding:.34em .52em;color:#123e34;background:#fffef6f5;border-radius:12px;box-shadow:0 2px 0 #173b373d;outline:1px solid #183c3821}
+.world button[aria-pressed=true] span{background:var(--leaf);color:white;outline:2px solid white;box-shadow:0 3px 0 var(--ink)}
+.world button[aria-pressed=true] span:after{content:"";position:absolute;left:50%;top:calc(50% + .73em);transform:translateX(-50%) rotate(45deg);width:.6em;height:.6em;background:var(--leaf)}
+.world button[data-id="0"] span:after,.world button[data-id="1"] span:after{top:calc(50% + 1.2em)}
+.world button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#discovery{isolation:isolate;background:var(--white);border-radius:26px;box-shadow:0 4px 0 #163e3210,0 7px 22px #123a3110;overflow:hidden}
+.pickImage{position:relative;height:clamp(200px,18vw,252px);background:var(--mint)}
+.pickImage .zoom{right:12px;bottom:12px;width:44px;height:44px;justify-content:center;gap:0;font-size:0;padding:0}
+.pickImage .zoom .icon{width:21px;height:21px}
+.pickImage .heart{width:44px;height:44px;border:1px solid #fffd}
+.pickImage .heart[aria-pressed=false]{background:#061c29aa}
+.pickImage:has(.photo-jaguar) :is(.heart,.zoom){right:auto;left:12px}
+.pickPlace .icon{vertical-align:-2px;stroke-width:2.6}
+.pickText{padding:20px 23px 24px}
+.pickText h2{font-size:clamp(28px,2.6vw,35px)}
+.pickText p{line-height:1.38}
+.pickPlace{font-size:16px;color:var(--leaf);margin:3px 0 10px;font-weight:900}
+.pickText .btn{margin-top:19px;width:100%}
+.pickImage :focus-visible{outline-color:var(--gold)}
+@media(hover:hover){
+ .world button:hover span{outline:2px solid var(--leaf)}
+ .land:not(.chosen):hover{stroke:#24795f}
+ .mapInvite:hover{box-shadow:inset 0 0 0 2px var(--leaf)}
+}
+@media(max-width:900px){
+ .atlas{max-width:680px;margin:auto}
+ .mapAndPick{grid-template-columns:1fr;gap:18px}
+ #discovery{display:grid;grid-template-columns:39% 1fr}
+ .pickImage{height:100%}
+}
+@media(max-width:750px){
+ .mapAndPick{gap:15px}
+ .atlas h1{font-size:34px}
+ .atlas>p{margin:2px 0 13px}
+ .world,#discovery{border-radius:21px}
+ .mapInvite{margin-top:16px;gap:12px;padding:13px 16px}
+ .mapInvite strong{font-size:21px}
+ .pickText{padding:14px 17px 20px}
+ .pickText .btn{margin-top:14px;min-height:48px;font-size:18px}
+ .pickPlace{margin:3px 0 6px;font-size:15px}
+}
+@media(max-width:625px){
+ #discovery{display:block}
+ .pickImage{height:clamp(134px,18.5svh,205px)}
+ .pickText{padding:12px 17px 16px}
+ .pickText .btn{margin-top:11px}
+ .pickText h2{font-size:26px}
+ .world button span{border-radius:9px}
+ .mapReward .btn{width:100%;padding-inline:12px;gap:8px}
+}
+.colorblind .world{background:#c0e6ff}
+.colorblind .world .land{fill:#ffddab;stroke:white}
+.colorblind .world .land.chosen{fill:var(--gold);stroke:var(--leaf);stroke-width:7}
+.bigText .world button{font-size:clamp(15px,4.3cqw,24px)}
+.bigText .pickPlace{font-size:18px}
+.bigText .pickText .btn{font-size:21px}
+@media(forced-colors:active){
+ .world button[aria-pressed=true] span{outline:3px solid Highlight;text-decoration:underline}
+ .world .land{fill:Canvas;stroke:CanvasText}
+}
