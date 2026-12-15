@@ -2,7 +2,7 @@
 const $ = (selector, root = document) => root.querySelector(selector)
 const main = $('#main')
 const popup = $('#popup')
-const byId = id => animals.find(a => a.id === id)
+const byId = id => catalog.find(a => a.id === id)
 const icon = (name, size = 22) => `<svg class="icon i-${name}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]}</svg>`
 const closeButton = '<button class="circle close" data-act="close" aria-label="Close">'+icon('X')+'</button>'
 const storageKey = 'creature-protocol-v1'
@@ -14,9 +14,10 @@ function day(){
 const preferences = [
   {key:'bigText', label:'Bigger text', hint:'Make words easier to read.', glyph:'Type'},
   {key:'colorblind', label:'Colorblind colors', hint:'Use blue, orange and extra symbols.', glyph:'Palette'},
+  {key:'effects', label:'Sound effects', hint:'Play button pops and badge chimes.', glyph:'Volume2'},
   {key:'calm', label:'Minimal distractions', hint:'Stop animations and play videos only when you tap.', glyph:'PauseCircle'}
 ]
-const state = { first:day(), saved:[], stories:[], stamps:[], steps:{}, weeks:{}, focus:null, mapId:null, avatar:'ranger', auto:false, bigText:false, colorblind:false, calm:false }
+const state = { first:day(), saved:[], stories:[], stamps:[], steps:{}, weeks:{}, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
 let permanent = true
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))) } catch { permanent = false }
 function save(){
@@ -50,7 +51,7 @@ $('#settings').innerHTML=icon('Settings',23)
 let today, tomorrow, current, page, step, query = '', filter = 'All', toastTimer
 function refreshDay(){
   const index = Math.max(0, day()-state.first)
-  const available = animals.filter(unlocked)
+  const available = catalog.filter(unlocked)
   today = available[index % available.length]
   tomorrow = available[(index+1) % available.length]
 }
@@ -146,14 +147,17 @@ function card(a){
     <button class="lockedCard" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">
       ${picture(a)}<span class="padlock">${icon('LockKeyhole',18)}</span><span class="name">${a.name}</span>
     </button></article>`
-  const badge=stamped(a)?'Check':a.region?'Globe2':''
-  return `<article class="card"><a href="#${a.region?'map':'animal'}/${a.id}" aria-label="${a.name}">${picture(a)}
+  const badge=stamped(a)?'Check':''
+  return `<article class="card"><a href="#animal/${a.id}" aria-label="${a.name}">${picture(a)}
     ${badge?'<span class="earned">'+icon(badge,18)+'</span>':''}<span class="name">${a.name}</span></a>${heart(a)}</article>`
 }
 const rays = '<svg class="rays" aria-hidden="true" viewBox="0 0 50 50"><path fill="#ffda53" d="M5 27Q2 26 5 18L10 4Q14 -1 19 4Q21 7 15 14L8 25ZM16 34Q13 32 18 27L37 12Q43 9 46 15Q48 20 40 22L20 33ZM19 42Q18 39 24 39L42 37Q49 37 47 44Q46 48 39 46Z"/></svg>'
-function action(a){
+function habitatButton(a){
+  return stamped(a)?`<button class="btn green habitatButton" data-act="habitat" data-id="${a.id}">${icon('Box',23)} Explore in 3D ${icon('ArrowRight',20)}</button>`:''
+}
+function action(a,theme='gold'){
   const label = state.steps[a.id] !== undefined?'Continue mission':stamped(a)?'Play again':'Start mission'
-  return `<a class="btn gold" href="#mission/${a.id}">${label} ${icon('ArrowRight',23)}</a>`
+  return `<a class="btn ${theme}" href="#mission/${a.id}">${label} ${icon('ArrowRight',23)}</a>`
 }
 function film(a){
   return `<button class="btn glass" data-act="film" data-id="${a.id}">${icon('Play',18)} Watch video</button>`
@@ -175,7 +179,7 @@ function feature(a, daily){
   </section>`
 }
 function todayPage(){
-  const picks = animals.filter(a=>a!==today&&unlocked(a)).slice(0,5)
+  const picks = catalog.filter(a=>a!==today&&unlocked(a)).slice(0,5)
   return feature(today,true)+mapInvite()+`
     ${unlocked(byId(state.focus)) ? weekPanel(byId(state.focus),true) : ''}
     ${rescueShelf()}
@@ -286,11 +290,11 @@ function passportStamp(a){
   const locked=!unlocked(a)
   const stamp=`<div class="seal">${picture(a)}${stamped(a)||locked?'<span>'+icon(locked?'LockKeyhole':'Check',18)+'</span>':''}</div>${a.name}`
   if(locked)return `<button class="stamp stampLocked" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">${stamp}</button>`
-  return `<a class="stamp ${stamped(a)?'won':''}" href="#${a.region?'map':'animal'}/${a.id}" aria-label="${a.name}, ${stamped(a)?'collected':'not collected'}">${stamp}</a>`
+  return `<a class="stamp ${stamped(a)?'won':''}" href="#animal/${a.id}" aria-label="${a.name}, ${stamped(a)?'collected':'not collected'}">${stamp}</a>`
 }
 function passport(){
   const n = animalCount()
-  const next = animals.find(a=>unlocked(a)&&!stamped(a))
+  const next = catalog.find(a=>unlocked(a)&&!stamped(a))
   return `<section class="library">
     <h1>My passport</h1>
     <div class="passportTop">
@@ -300,9 +304,10 @@ function passport(){
       ${levelProgress(n)}
       ${next?`<a class="btn gold" href="#mission/${next.id}">${n?'Next mission':'Start mission'} ${icon('ArrowRight')}</a>`:'<a class="btn gold" href="#map">'+icon('Globe2',22)+' World map '+icon('ArrowRight')+'</a>'}
     </div>
+    ${next?mapInvite():''}
     ${rescueBadges()}
     <h2>Creature stamps</h2>
-    <p>${n===catalog.length?'Tap a stamp to visit again.':mapUnlocked()?`${n} of ${catalog.length} collected. Meet animals on the map and tap Collect stamp.`:'Finish a mission to earn a stamp. Each animal counts once.'}</p>
+    <p>${n===catalog.length?'Tap a stamp to visit again.':mapUnlocked()?`${n} of ${catalog.length} collected. Finish a mission for a stamp. Tap a stamp to play in 3D.`:'Finish a mission to earn a stamp. Each animal counts once.'}</p>
     <div class="stamps">${catalog.map(passportStamp).join('')}</div>
   </section>`
 }
@@ -312,6 +317,7 @@ function backLink(){
 }
 function dossier(a){
   return backLink()+feature(a,false)+`
+    ${habitatButton(a)}
     ${weekPanel(a)}
     <section class="dossier">
       <h2>Get to know me</h2>
@@ -333,10 +339,10 @@ const steps = ['Fun fact 1','Fun fact 2','Fun fact 3','Watch closely','Science l
 const forward = ['Next fact','Next fact','See it in action','How it works','Take the quiz']
 function mission(a,earnedStamp){
   const done = step === steps.length
-  const unlockMap = earnedStamp && mapUnlocked()
+  const unlockMap = earnedStamp && animalCount()===tiers[2].at
   const [title,body] = step<3 ? a.facts[step] : step===3 ? ['Watch closely',a.watch] :
     step===4 ? a.lab : step===5 ? [a.quiz[0],''] : ['Mission complete!',a.name+' stamp collected!']
-  const offset = (animals.indexOf(a)+1)%3
+  const offset = (catalog.indexOf(a)+1)%3
   const choices = [0,1,2].map(i=>(i+offset)%3)
   const images=album(a.id)
   const key=images[step%images.length]
@@ -353,11 +359,16 @@ function mission(a,earnedStamp){
         ${body?'<p>'+body+'</p>':''}
         ${step===3?videoInfo(a):''}
         ${step===5?`<div class="answers">${choices.map((v,i)=>`<button data-act="answer" data-id="${v}"><b>${'ABC'[i]}</b>${a.quiz[v+1]}</button>`).join('')}</div><div role="status" id="response"></div>`:''}
+        ${done?habitatButton(a):''}
+        ${earnedStamp&&animalCount()===tiers[3].at?`<div class="mapReward"><h2>Tier 3 unlocked!</h2>
+          <p>Meet a second animal in every region.</p>
+          <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
+        ${earnedStamp&&animalCount()===catalog.length?'<div class="mapReward"><h2>All 24 stamps collected!</h2><p>Every 3D habitat is yours to explore.</p></div>':''}
         ${earnedStamp&&animalCount()===tiers[1].at?`<div class="mapReward"><h2>Tier 1 unlocked!</h2>
           <p>Five new animals are ready to explore.</p>
           <a class="btn gold" href="#explore">Meet them ${icon('ArrowRight',20)}</a></div>`:''}
         ${unlockMap?`<div class="mapReward"><h2>Tier 2 unlocked!</h2>
-          <p>All ${animals.length} missions complete! Find your next animal on the world map.</p>
+          <p>You earned ${animals.length} stamps! Find your next animal on the world map.</p>
           <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
         ${done?`<div class="try"><strong>${icon('Lightbulb',19)} Try it yourself</strong><p>${a.try}</p></div>
           <div class="actions"><a class="btn green" href="#passport">My passport ${icon('BookOpen',20)}</a>
@@ -381,6 +392,7 @@ function changeStep(n){
   } else state.steps[a.id] = n
   save()
   main.innerHTML = mission(a,earnedStamp)
+  if(earnedStamp)celebrateBadge()
   window.scrollTo(0,0)
   main.focus({preventScroll:true})
   if (step===3 && !state.calm) $('video',main).play().catch(()=>{})
@@ -405,11 +417,13 @@ function checkAnswer(button){
 function modal(contents, cls=''){
   stopReading()
   popup.className=cls
-  popup.innerHTML=closeButton+contents
+  popup.innerHTML=(cls==='habitat'?'':closeButton)+contents
   if(!popup.open)popup.showModal()
   popup.scrollTop=0
 }
+let exitHabitat
 function closePopup(){
+  if(exitHabitat){exitHabitat();exitHabitat=null;stopReading()}
   if(popup.open)popup.close()
   popup.replaceChildren()
 }
@@ -460,8 +474,9 @@ function credits(){
     <p>Photos from Wikimedia Commons were resized, converted to WebP and framed to fit each screen. Each keeps its original license. The giant squid photo is a scientific specimen. The app icon uses the red panda photo.</p>
     <ul>${Object.values(photos).map(p=>`<li><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener noreferrer">${p.file.replaceAll('_',' ')}</a> · ${p.author} · ${licenseLink(p.license)}</li>`).join('')}</ul>
     <h3>Field notes &amp; film credits</h3>
-    <p>Links below open external websites. Silent excerpts were trimmed and transcoded. Each clip retains the license shown below.</p>
-    <ul>${animals.map(entry).join('')}</ul>
+    <p>Links below open external websites. Silent excerpts were trimmed and transcoded. The fennec clip was also cropped. Each clip retains the license shown below.</p>
+    <ul>${catalog.map(entry).join('')}</ul>
+    <p>3D play uses <a href="assets/three-license.txt">Three.js</a>. Animals, distances and landforms are simplified for play. See <a href="https://oceanservice.noaa.gov/facts/kelplives.html">NOAA kelp forests</a> and <a href="https://www.antarctica.gov.au/about-antarctica/animals/food-web/">the Antarctic food web</a>.</p>
     <p>Fonts · <a href="assets/fredoka-license.txt">Fredoka</a> and <a href="assets/nunito-license.txt">Nunito</a>. Icons · <a href="assets/lucide-license.txt">Lucide</a>.</p>
     <button class="btn green" data-act="close">Done</button></div>`,'credits')
 }
@@ -557,6 +572,9 @@ document.addEventListener('input',e=>{
   if(e.target.id==='auto'){state.auto=e.target.checked;save()}
 })
 document.addEventListener('click',e=>{
+  const primary=e.target.closest('.btn.gold,.btn.green,.feature .btn.glass')
+  if(primary&&!primary.matches('[data-act="close"],[data-act="storyStamp"]')&&
+    !(primary.dataset.act==='next'&&step===steps.length-1&&!stamped(current))) playEffect('pop')
   const link=e.target.closest('a[href^="#"]')
   if(link){
     closePopup()
@@ -570,7 +588,7 @@ document.addEventListener('click',e=>{
   const {act,id}=b.dataset
   switch(act){
     case 'locked':explainLock(id);break
-    case 'collectPick':collectPick();break
+    case 'habitat':if(stamped(byId(id)))openHabitat(byId(id));break
     case 'region':choosePick(regions[id]);break
     case 'another':choosePick();break
     case 'read': voice?stopReading():speak();break
@@ -590,7 +608,7 @@ document.addEventListener('click',e=>{
       break
     }
     case 'storyStamp':
-      if(!state.stories.includes(id))state.stories.push(id)
+      if(!state.stories.includes(id)){state.stories.push(id);celebrateBadge()}
       save()
       b.outerHTML='<a class="btn green" href="#passport">'+icon('Check')+' In my passport</a>'
       announce('Rescue badge collected!')

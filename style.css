@@ -797,3 +797,90 @@ body:has(.atlas) #message:not(:empty){top:calc(12px + env(safe-area-inset-top,0p
  .milestone.reached span{border-color:Highlight}
  .trail>div{border-block:3px solid Highlight}
 }
+
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;width:10px;height:15px;border-radius:3px;top:70%}
+.confetti i:nth-child(3n){border-radius:100%;height:10px}
+.calm .confetti{display:none}
+.btn.habitatButton{margin:19px auto 6px;max-width:100%;white-space:normal;padding-block:9px}
+.lessonText .habitatButton,.pickText .habitatButton{width:100%}
+.pickText .btn.habitatButton{background:var(--mint);box-shadow:0 3px 0 var(--line);color:var(--ink);font-size:18px;min-height:46px;margin-top:13px}
+.pickText .link{margin:10px auto 0;min-height:44px}
+@media(max-width:420px){
+  .btn.habitatButton{font-size:18px;padding-inline:10px;gap:8px}
+  .pickText .link{margin-top:6px}
+}
+
+/* Habitat controls sit inside the device safe areas. */
+dialog.habitat{
+  --gutter:clamp(12px,3.6vw,32px);--edge:calc(var(--gutter) + var(--bottom));
+  --hud:0 3px 0 #133e3552,0 6px 22px #13444c24;
+  width:100vw;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden;
+  background:#b4ebe7;isolation:isolate;user-select:none;-webkit-user-select:none
+}
+.habitat canvas{width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+.habitat canvas:active{cursor:grabbing}
+.habTop,.habCard,.stickZone,.habTurns,.habDiscover,.habLoad{position:absolute}
+.habTop{display:flex;justify-content:space-between;align-items:flex-start;gap:9px;top:calc(env(safe-area-inset-top,0px) + var(--gutter));left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right));pointer-events:none}
+.habName,.leaveHab,.habCard,.habDiscover,.habTurns button,.habLoad{background:#fffef4f7;border:2px solid white;box-shadow:var(--hud)}
+.habName,.leaveHab,.habDiscover,.habTurns button{display:flex;align-items:center;justify-content:center;gap:8px}
+.habName{border-radius:21px;padding:10px 15px;line-height:1.1}
+.habName .icon{color:var(--leaf);flex:none}
+.habName h2{font-size:clamp(19px,3vw,27px)}
+.habName span{display:block;font-size:14px;color:var(--leaf);margin-top:3px}
+.habitat button{pointer-events:auto;font:600 18px/1 var(--heading);border-radius:30px;min-height:46px;flex-shrink:0}
+.habitat .leaveHab{padding-inline:14px;gap:4px}
+.leaveHab .icon,.habTurns .icon{stroke-width:3}
+.habitat button:active{box-shadow:none;transform:translateY(2px)}
+.habCard,.habLoad{border-radius:22px;left:50%;translate:-50% 0;width:min(430px,100% - 2 * var(--gutter));padding:13px 41px 14px 18px}
+.habCard{bottom:calc(var(--edge) + 151px);font-size:16px;line-height:1.3;max-height:31dvh;overflow:auto}
+.habCard strong{font:620 21px/1.1 var(--heading);display:block}
+.habCard p{line-height:1.32;margin-top:4px}
+.habCard button{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px}
+.habLoad{top:45%;text-align:center;padding:22px}
+.stickZone{bottom:var(--edge);left:max(var(--gutter),env(safe-area-inset-left));display:grid;justify-items:center;gap:4px}
+.stick{position:relative;width:116px;height:116px;border-radius:50%;border:3px solid #fffefaeb;background:#134c4a59;box-shadow:inset 0 4px 8px #15315348,0 3px 0 #18294845;display:grid;place-items:center;touch-action:none;cursor:move}
+.stick span{width:54px;height:54px;border-radius:50%;background:var(--gold);box-shadow:inset 0 4px 0 #fff9,0 4px 0 #d38717,0 7px 9px #00204e65;display:grid;place-items:center;color:#153d37;pointer-events:none}
+.stick i{position:absolute;width:0;height:0;border:6px solid transparent;border-bottom:8px solid white;transform:rotate(var(--dir,0deg)) translateY(-46px)}
+.stick i:nth-child(2){--dir:90deg}.stick i:nth-child(3){--dir:180deg}.stick i:nth-child(4){--dir:270deg}
+.stickZone strong{color:white;background:#123e34cd;font:560 15px/1 var(--heading);padding:4px 12px;border-radius:20px}
+.habTurns{bottom:calc(var(--edge) + 17px);right:max(var(--gutter),env(safe-area-inset-right));display:grid;gap:10px}
+.habTurns div{display:flex;gap:8px}
+.habTurns button{width:48px;height:48px}
+.habitat .habDiscover{bottom:calc(var(--edge) + 17px);left:50%;translate:-50% 0;font-size:17px;padding:0 13px;gap:5px}
+.bigText .habCard,.bigText .habName span{font-size:19px}
+.habError :is(.habTurns,.stickZone,.habDiscover,.habCard){display:none}
+@media(max-width:389px){
+  .habName{padding:9px 11px}.habName .icon{display:none}
+  .habitat .habDiscover{flex-direction:column;font-size:14px;gap:3px;padding:6px 8px;border-radius:16px}
+  .stick{width:100px;height:100px}.stick i{transform:rotate(var(--dir,0deg)) translateY(-40px)}
+  .habTurns button{width:44px;height:44px}.habTurns div{gap:5px}
+  .habCard{bottom:calc(var(--edge) + 139px)}
+}
+@media(min-width:700px){
+  .habCard{bottom:calc(var(--edge) + 82px);width:min(424px,100% - 310px)}
+  .habitat .habDiscover{padding-inline:24px}
+  .stick{width:135px;height:135px}
+  .stick i{transform:rotate(var(--dir,0deg)) translateY(-56px)}
+}
+@media(max-height:530px){
+  dialog.habitat{--gutter:10px}
+  .habCard{bottom:auto;top:calc(var(--gutter) + 61px);translate:0;left:var(--gutter);width:min(29vw,270px);max-height:30dvh;padding:10px 30px 10px 11px;font-size:14px}
+  .habCard strong{font-size:17px}.habCard p{margin-top:1px}
+  .habitat .habDiscover{bottom:var(--edge)}
+  .habName{padding:6px 11px}.habName h2{font-size:18px}
+  .stick{width:104px;height:104px}.stick i{transform:rotate(var(--dir,0deg)) translateY(-42px)}
+  .habTurns{bottom:var(--edge)}
+}
+
+@media(min-height:531px) and (max-height:744px) and (max-width:699px){
+  .habCard{bottom:auto;top:calc(var(--gutter) + env(safe-area-inset-top,0px) + 74px);max-height:23dvh;padding:9px 37px 11px 14px}
+  .habCard strong{font-size:18px}
+  .habCard p{font-size:15px}
+  .bigText .habCard p{font-size:18px}
+}
+@media(max-width:625px){
+  .atlas .pickText{padding:10px 16px 12px}
+  .atlas .pickPlace{margin-bottom:4px}
+  .atlas .pickImage{height:clamp(126px,16.6svh,193px)}
+}
