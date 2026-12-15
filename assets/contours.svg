@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" preserveAspectRatio="none">
+<g fill="none" stroke="#dae3ca" stroke-width="1.25">
+<path id="c" d="M-100 82C56 125 129 12 220 72S310 250 115 313S48 495 122 567S112 688 -100 640Z"/>
+<use href="#c" transform="translate(-24 16)"/>
+<use href="#c" transform="translate(-48 32)"/>
+<use href="#c" transform="translate(-72 48)"/>
+<use href="#c" transform="translate(-96 64)"/>
+<use href="#c" transform="translate(-120 80)"/>
+<use href="#c" transform="translate(-144 96)"/>
+</g></svg>
