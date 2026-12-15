@@ -2,6 +2,14 @@
 
 Discover an animal each day with real wildlife photos, short videos, science activities, and a quiz. Collect passport stamps, follow rescue stories, or spend a week exploring a favorite species.
 
+## Ask More
+
+Open **Ask More** on Today, an animal page, any mission step, Creature Week or one of the four rescue stories. Type a question or tap a starter. For example, try [the axolotl demo](https://neeliemarmarchi.github.io/Critterpedia/#ask/axolotl) and ask “What if an axolotl had tiny gills?”
+
+The offline prototype looks for matching clues in the selected lesson. Simple rules give five creativity points the first time you imagine a change, make a comparison or invent a test for each animal. Passport shows the total separately from stamps. Repeating the same kind of question earns no extra points for that animal.
+
+This is a mock. It cannot judge originality. The app processes the question in the browser and keeps only the earned animal and question category in local storage. It never sends the text to a model. The preview function in app.js is where a future model could interpret the question, explain what makes an idea creative and use a checked source to answer or admit uncertainty.
+
 ## Explore and Passport
 
 Start with five animal missions. Tap a purple-gray card with a lock to see its unlock goal. Passport counts each animal once and shows progress toward three milestones.

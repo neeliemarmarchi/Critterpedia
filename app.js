@@ -17,7 +17,7 @@ const preferences = [
   {key:'effects', label:'Sound effects', hint:'Play button pops and badge chimes.', glyph:'Volume2'},
   {key:'calm', label:'Minimal distractions', hint:'Stop animations and play videos only when you tap.', glyph:'PauseCircle'}
 ]
-const state = { first:day(), saved:[], stories:[], stamps:[], steps:{}, weeks:{}, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
+const state = { first:day(), saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
 let permanent = true
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))) } catch { permanent = false }
 function save(){
@@ -115,6 +115,7 @@ function storyView(r){
     <div class="actions">
       ${finished?'<a class="btn green" href="#passport">'+icon('Check')+' In my passport</a>':'<button class="btn gold" data-act="storyStamp" data-id="'+r.id+'">Collect badge '+icon('Medal')+'</button>'}
       <a class="link" href="#story/${next.id}">Meet ${next.name} ${icon('ArrowRight',18)}</a></div>
+      ${askMore.button(r,true)}
       <button class="link storySource" data-act="credits">${icon('Info',17)} Grown-ups · Original story &amp; credits</button>
     </div>
   </section>`
@@ -137,6 +138,162 @@ function updateHeader(){
   $('#profile').innerHTML = picture(byId(state.avatar))
   setReading(false)
 }
+// Ask More is an offline mock. Only the animal and the kind of question
+// earned go in the passport. Do not put a child's words in storage or URLs.
+const askMore=(()=>{
+  const points=5
+  const kinds=[
+    {id:'imagine',label:'Imagine',starter:'What if',glow:'You imagined a new possibility!',
+      pattern:/\b(what if|if .+ (could|had|couldn.t|were|was|lost|grew|lived|became|turned|didn.t)|imagine|suppose|would .+ if|what would happen|could .+ (fly|talk|grow wings|live on mars))\b/},
+    {id:'compare',label:'Compare',starter:'How is it like',glow:'You connected two ideas!',
+      pattern:/\b(like|unlike|compare\w*|different from|differ\w* (from|between)|same as|similar to|instead of|than|versus|vs)\b/},
+    {id:'invent',label:'Invent',starter:'How could we test',glow:'You thought like an inventor!',
+      pattern:/\b(design|make|create|invent|build|test|experiment|measure|prove|find out|figure out|how (can|could|would|might) (i|we|you|someone|scientists))\b/}
+  ]
+  const has=(a,k)=>state.questionStars.includes(a.id+'/'+k.id)
+  const total=()=>state.questionStars.length*points
+  const possible=a=>kinds.filter(k=>!has(a,k))
+  const button=(a,compact=false)=>`<button type="button" data-act="ask" data-id="${a.id}" aria-haspopup="dialog" class="askLaunch ${compact?'askShort':''}">
+    <span class="askIcon">${icon('MessageCircleQuestion',24)}</span>
+    <span><strong>Ask More</strong>${compact?'':'<small>Ask your own question and earn creativity points.</small>'}</span>
+    ${icon('ChevronRight',21)}</button>`
+
+  // This is the replaceable mock boundary. Match words to the current
+  // lesson only. Treat a related fact as a clue, never as proof of a guess.
+  function preview(a,question){
+    const q=question.toLowerCase().replace(/[^\p{L}\p{N}’']+/gu,' ').trim()
+    const tokens=s=>s.toLowerCase().match(/\p{L}+/gu)?.map(t=>t.replace(/s$/,''))||[]
+    const stop=new Set(tokens(a.name+' what why this does when have would could should these their where there then with that they from your animal about like some very other them much many than will into were which how'))
+    const words=[...new Set(tokens(q).filter(t=>t.length>2&&!stop.has(t)))]
+    const topics=a.story?[...a.story.map(p=>['',p]),[a.question,a.answer]]:
+      [...a.facts,a.lab,a.extra,[a.quiz[0],a.quiz[5]]]
+    const related=topics.map(([title,body])=>{
+      const terms=new Set(tokens(title+' '+body))
+      return {body,score:words.filter(w=>terms.has(w)).length}
+    }).sort((x,y)=>y.score-x.score)[0]
+    let clue=related.score?related.body:null
+    let next=null
+    if(!a.story&&/\b(where .*live|where .*found|habitat|where .*from|home)\b/.test(q))clue='One place to find this animal is '+a.place+'.'
+    if(a.id==='duncan'&&/\b(free|release\w*|home|wild|outside|fence|escape\w*|enclosure)\b/.test(q)){
+      clue='Duncan practiced moving in an outdoor enclosure. The ranch said he still needed more practice. This story doesn’t tell us if he went free later.'
+      next='What would you look for in a new report to find out if Duncan went back to the wild?'
+    }
+    if(a.id==='axolotl'&&/\b(gill\w*|frill\w*|breath\w*|feather\w*|oxygen)\b/.test(q)){
+      clue='The pink frills are gills. Their tiny threads give water lots of places to touch, so oxygen can move into the blood.'
+      if(/\b(tiny|smaller|shorter|fewer|shrank|shrink|little)\b/.test(q)){
+        next='With fewer threads, less water could touch the gills at once. What might that mean for breathing?'
+      }else if(/\b(bigger|larger|longer|giant|more|huge|twice)\b/.test(q)){
+        next='More threads could give water more places to touch. How could you fit them into a small space?'
+      }else if(/\b(like|compare|different|similar)\b/.test(q)){
+        next='Try tracing your hand with your fingers together and then spread out. Which outline has more edge?'
+      }
+    }
+    if(a.id==='octopus'&&/\b(invisible|hide|hides|hiding|camouflage|disappear|colou?r)\b/.test(q))clue=a.facts[2][1]
+    const onTopic=!!clue||tokens(a.name+' '+(a.species||'')).some(t=>tokens(q).includes(t))||
+      /\b(it|its|they|their|them|this animal|this creature|these animals)\b/.test(q)
+    const kind=onTopic&&words.length&&q.split(' ').length>=4?kinds.find(k=>k.pattern.test(q)):null
+    return {kind,clue,next}
+  }
+  function shell(a,contents){
+    modal(`<div class="askPad">
+      <div class="askHeading"><div class="askPhoto">${a.story?photoImage(a.photo,false):picture(a)}</div>
+        <div><h2 id="dialogTitle">Ask More</h2><span>${a.name}${a.story?' · '+a.species:''}</span></div>
+      </div>
+      ${contents}
+      <p class="askInfo">${icon('Info',16)}<span>Demo mode. We use lesson clues and simple rules. No live AI. Your question stays on this device.</span></p>
+    </div>`,'askDialog')
+  }
+  function open(a){
+    if(!unlocked(a)&&!rescues.includes(a))return
+    $('video',main)?.pause()
+    shell(a,`<form id="askForm" autocomplete="off">
+      <label for="askInput">What do you wonder?</label>
+      <textarea id="askInput" maxlength="180" rows="3" placeholder="Type your own animal question…" aria-describedby="askHint askError" autocapitalize="sentences" spellcheck="false"></textarea>
+      <div class="askMeta"><span id="askHint">Leave out names and personal details.</span><span id="askCount">0/180</span></div>
+      <p id="askError" role="alert"></p>
+      <div class="askChallenge">
+        <strong>${icon('Star',19)} Creativity points</strong>
+        <p>Earn +${points} for each new way you ask about this animal. Tap a starter or use your own words.</p>
+        <div class="askChoices">${kinds.map(k=>`<button type="button" data-starter="${k.id}">${has(a,k)?icon('CheckCircle2',16):''}${k.label}</button>`).join('')}</div>
+      </div>
+      <button class="btn gold" type="submit">${icon('Sparkles',23)} Ask my question</button>
+    </form>`)
+    const input=$('#askInput')
+    const error=$('#askError')
+    const update=()=>{
+      $('#askCount').textContent=input.value.length+'/180'
+      error.textContent=''
+      input.removeAttribute('aria-invalid')
+    }
+    input.oninput=update
+    for(const b of popup.querySelectorAll('[data-starter]')){
+      b.onclick=()=>{
+        const k=kinds.find(k=>k.id===b.dataset.starter)
+        const draft=input.value.trim()
+        const old=kinds.find(item=>draft===item.starter||draft.startsWith(item.starter+' '))
+        const rest=old?draft.slice(old.starter.length).trim():draft
+        const suggestion=k.starter+' '+rest
+        if(suggestion.length<=input.maxLength)input.value=suggestion
+        input.focus()
+        input.setSelectionRange(input.value.length,input.value.length)
+        update()
+      }
+    }
+    $('#askForm').onsubmit=e=>{
+      e.preventDefault()
+      const q=input.value.trim().replace(/\s+/g,' ')
+      const warn=msg=>{
+        input.setAttribute('aria-invalid','true')
+        error.textContent=msg
+        input.focus()
+      }
+      if(/@|https?:|www\.|\d(?:[\s().+\-]*\d){5,}|\b(my (name|address|phone|school|email) is|i live at)\b/i.test(q))
+        return warn('Keep personal details private. Try asking just about the animal.')
+      if((q.match(/\p{L}+/gu)||[]).length<2||kinds.some(k=>q.toLowerCase().replace(/[^\p{L} ]/gu,'').trim()===k.starter.toLowerCase()))
+        return warn('Add a little more. What would you like to find out?')
+      show(a,q,preview(a,q))
+    }
+  }
+  function show(a,question,{kind,clue,next}){
+    const earned=kind&&!has(a,kind)
+    if(earned){
+      state.questionStars.push(a.id+'/'+kind.id)
+      save()
+      for(const el of document.querySelectorAll('[data-creativity]'))el.textContent=total()
+      playEffect('badge')
+    }
+    const other=possible(a)[0]
+    const hint=other?{
+      imagine:'What if this animal lived somewhere else?',
+      compare:'How is this animal like a pet you know?',
+      invent:'How could we build a home for this animal?'
+    }[other.id]:'What else would you like to find out?'
+    const message=earned?kind.glow:kind?'You already earned these points for this animal.':other?'Try a new kind of question for points.':'You tried all three kinds of questions!'
+    const content=clue||'I don’t have that answer in this lesson yet. Look at the original source with a grown-up. What else can you find?'
+    const follow=next||(clue&&earned?(a.try||a.question):hint)
+    shell(a,`<div class="askResult" role="status">
+      <h3 id="askedWords"></h3>
+      <div class="askClue"><strong>${icon('Lightbulb',20)} ${clue?'A clue from the lesson':'Still a mystery'}</strong>
+        <p>${content}</p>
+        ${clue?`<small>${a.story?'Story from '+a.organization:'Lesson sources · '+a.sources.map(s=>s[0]).join(', ')}</small>`:''}
+      </div>
+      <div class="askPrize ${earned?'newPrize':''}">${icon('Star',28)}
+        <div><strong>${earned?'+'+points+' creativity points':total()+' creativity points'}</strong><p>${message}</p></div>
+      </div>
+      <p class="askNext">${follow}</p>
+    </div>
+    <button type="button" class="btn green" id="askAgain">${icon('MessageCircleQuestion',22)} Ask another</button>
+    <a class="link askPassport" href="#passport">Passport · ${total()} points ${icon('ArrowRight',16)}</a>`)
+    // The child's input is plain text, separate from trusted lesson markup.
+    $('#askedWords').textContent=question
+    $('#askAgain').onclick=()=>open(a)
+    popup.querySelector('.close').focus({preventScroll:true})
+    popup.scrollTop=0
+    if(state.auto)speak([content,message,follow].join(' '))
+  }
+  return {button,open,total}
+})()
+
 function isSaved(a){return state.saved.includes(a.id)}
 function stamped(a){return state.stamps.includes(a.id)}
 function heart(a){
@@ -180,7 +337,7 @@ function feature(a, daily){
 }
 function todayPage(){
   const picks = catalog.filter(a=>a!==today&&unlocked(a)).slice(0,5)
-  return feature(today,true)+mapInvite()+`
+  return feature(today,true)+askMore.button(today)+mapInvite()+`
     ${unlocked(byId(state.focus)) ? weekPanel(byId(state.focus),true) : ''}
     ${rescueShelf()}
     <section class="homeBrowse">
@@ -257,6 +414,7 @@ function weekView(a){
         ${!last?`<button class="btn gold" data-act="day" data-id="${weekTopics.findIndex((t,i)=>!week.done.includes(i))}">Next activity ${icon('ArrowRight')}</button>`:'<a class="btn green" href="#explore">Explore creatures</a>'}`}
       </div>
     </article>
+    ${askMore.button(a,true)}
     <button class="link" data-act="pin">${icon('Sun',19)}${state.focus===a.id?'Remove week from Today':'Add this week to Today'}</button>
   </section>`
 }
@@ -300,7 +458,8 @@ function passport(){
     <div class="passportTop">
       <div class="avatar">${picture(byId(state.avatar))}</div>
       <div class="explorerLevel"><h2>${n>=tiers[3].at?'World explorer':n>=tiers[2].at?'Wildlife expert':n>=tiers[1].at?'Senior explorer':'Junior explorer'}</h2>
-      <p>Animal count: <strong>${n}</strong></p></div>
+      <p class="animalCount">Animal count: <strong>${n}</strong></p>
+      <p class="askScore">${icon('Star',17)} Creativity points: <strong data-creativity>${askMore.total()}</strong></p></div>
       ${levelProgress(n)}
       ${next?`<a class="btn gold" href="#mission/${next.id}">${n?'Next mission':'Start mission'} ${icon('ArrowRight')}</a>`:'<a class="btn gold" href="#map">'+icon('Globe2',22)+' World map '+icon('ArrowRight')+'</a>'}
     </div>
@@ -316,7 +475,7 @@ function backLink(){
   return `<a class="link back" href="#${origin[0]}">${icon('ArrowLeft',19)} ${origin[2]}</a>`
 }
 function dossier(a){
-  return backLink()+feature(a,false)+`
+  return backLink()+feature(a,false)+askMore.button(a)+`
     ${habitatButton(a)}
     ${weekPanel(a)}
     <section class="dossier">
@@ -359,7 +518,7 @@ function mission(a,earnedStamp){
         ${body?'<p>'+body+'</p>':''}
         ${step===3?videoInfo(a):''}
         ${step===5?`<div class="answers">${choices.map((v,i)=>`<button data-act="answer" data-id="${v}"><b>${'ABC'[i]}</b>${a.quiz[v+1]}</button>`).join('')}</div><div role="status" id="response"></div>`:''}
-        ${done?habitatButton(a):''}
+        ${done?habitatButton(a)+askMore.button(a,true):''}
         ${earnedStamp&&animalCount()===tiers[3].at?`<div class="mapReward"><h2>Tier 3 unlocked!</h2>
           <p>Meet a second animal in every region.</p>
           <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
@@ -379,6 +538,7 @@ function mission(a,earnedStamp){
           </div>`}
       </div>
     </article>
+    ${done?'':askMore.button(a,true)}
   </section>`
 }
 function changeStep(n){
@@ -423,6 +583,7 @@ function modal(contents, cls=''){
 }
 let exitHabitat
 function closePopup(){
+  if(popup.open&&popup.classList.contains('askDialog'))stopReading()
   if(exitHabitat){exitHabitat();exitHabitat=null;stopReading()}
   if(popup.open)popup.close()
   popup.replaceChildren()
@@ -466,6 +627,8 @@ function credits(){
   modal(`<div class="dialogPad"><h2 id="dialogTitle">For grown-ups</h2>
     <p>Each new explorer starts with five missions. Finish all five to open five more. The featured creature rotates daily among unlocked missions. Each animal counts once. Rescue badges and weekly activities are separate.</p>
     <p>${permanent?'Favorites, progress and settings stay in this browser.':'Browser storage is off. Progress may disappear when you leave.'} No sign-in, ads or tracking. Read-aloud uses your device’s speech service.</p>
+    <h3>Ask More</h3>
+    <p>This demo matches questions to the animal’s lesson. It uses simple word patterns to award five creativity points once per animal for imagining, comparing or inventing. No model runs here. Only the animal and completed question types go into the passport. The app never saves or sends the question.</p>
     <h3>Original rescue stories</h3>
     <p>These are short retellings of published accounts, not live updates or partnerships. The links below go to the organizations’ websites and may include difficult topics. Only Rosa’s photo shows the individual in the story.</p>
     <ul>${rescues.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.name} · ${r.organization}</a></li>`).join('')}</ul>
@@ -526,6 +689,8 @@ function render(){
   stopReading()
   refreshDay()
   let [route,id] = location.hash.slice(1).split('/')
+  const openAsk=route==='ask'
+  if(openAsk)route=rescues.some(r=>r.id===id)?'story':'animal'
   const prior = page
   const requested=route==='map'?mapAnimal(id):['mission','animal','week'].includes(route)?byId(id):null
   if(requested&&!unlocked(requested)){
@@ -560,6 +725,10 @@ function render(){
   if($('#query'))$('#query').value=query
   main.focus({preventScroll:true})
   window.scrollTo(0,0)
+  if(openAsk&&(page==='animal'||page==='story')){
+    history.replaceState(history.state,'','#'+page+'/'+current.id)
+    askMore.open(current)
+  }
 }
 
 document.addEventListener('input',e=>{
@@ -587,6 +756,7 @@ document.addEventListener('click',e=>{
   if(!b)return
   const {act,id}=b.dataset
   switch(act){
+    case 'ask':askMore.open(byId(id)||rescues.find(r=>r.id===id));break
     case 'locked':explainLock(id);break
     case 'habitat':if(stamped(byId(id)))openHabitat(byId(id));break
     case 'region':choosePick(regions[id]);break
