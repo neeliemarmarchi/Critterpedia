@@ -494,7 +494,21 @@ img.art{image-rendering:auto}
 .noMatches img{width:min(310px,85%,43svh);height:auto}
 .noMatches .link{gap:9px}
 .settings{width:min(485px,100% - 24px)}
-.preferences{margin-top:16px}
+.readingSetting{margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--mint)}
+.readingSetting label{display:flex;align-items:center;gap:9px;font:560 21px/1.16 var(--heading)}
+.gradePicker{position:relative;margin-top:10px}
+.gradePicker select{appearance:none;display:block;width:100%;min-height:46px;border-radius:12px;
+  border:1.5px solid var(--leaf);background:var(--white);color:var(--ink);cursor:pointer;
+  font:800 1rem/1.3 Nunito,sans-serif;padding:10px 34px 10px 12px}
+.gradePicker .icon{position:absolute;top:50%;right:10px;transform:translateY(-50%);pointer-events:none;color:var(--leaf)}
+.readingSetting small{display:block;margin-top:8px;font-size:14px;line-height:1.3}
+.bigText .readingSetting label{font-size:1.42rem}
+.bigText .readingSetting small{font-size:1.05rem}
+@media(max-width:359px){
+  .readingSetting{padding:12px 9px}
+  .gradePicker select{padding-inline:7px 25px}
+  .gradePicker .icon{right:5px}
+}
 .preference{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:14px;padding:19px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .prefIcon{display:grid;place-items:center;border-radius:14px;background:var(--mint);color:var(--leaf);width:44px;height:44px}
 .preference strong{display:block;font:560 21px/1.16 var(--heading)}

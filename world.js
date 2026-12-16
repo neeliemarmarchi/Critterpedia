@@ -179,7 +179,7 @@ function showPick(pick){
       <div>
         <h2>${pick.name}</h2>
         <p class="pickPlace">${icon('MapPin',16)} ${pick.region} · ${pick.place}</p>
-        <p>${pick.fact}</p>
+        ${readingParagraph(pick,'hook')}
       </div>
       ${stamped(pick)?`<div class="pickCollected">${icon('CheckCircle2',20)} Stamp collected</div>`:''}
       ${action(pick,'green')}

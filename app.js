@@ -17,9 +17,10 @@ const preferences = [
   {key:'effects', label:'Sound effects', hint:'Play button pops, quest sounds and badge chimes.', glyph:'Volume2'},
   {key:'calm', label:'Minimal distractions', hint:'Stop animations and play videos only when you tap.', glyph:'PauseCircle'}
 ]
-const state = { first:day(), saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, quests:{}, questIntro:false, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
+const state = { first:day(), readingGrade:defaultGrade, saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, quests:{}, questIntro:false, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
 let permanent = true
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))) } catch { permanent = false }
+if(!Number.isInteger(state.readingGrade)||!readingRanges[state.readingGrade]) state.readingGrade=defaultGrade
 function save(){
   try { localStorage.setItem(storageKey, JSON.stringify(state)) } catch { permanent = false }
 }
@@ -113,7 +114,7 @@ function storyView(r){
       </div>
     </div>
     <div class="storyBody"><h2>${r.title}</h2>
-    ${r.story.map(p=>'<p>'+p+'</p>').join('')}
+    ${r.story.map((_,i)=>readingParagraph(r,i)).join('')}
     <details class="storyFollow">
       <summary>${icon('RefreshCw',20)} Follow Up ${icon('ChevronDown')}</summary>
       <p>${update.text}</p>
@@ -343,7 +344,7 @@ function feature(a, daily){
     <div class="featureCopy">
       <div class="tag">${icon(daily?'Sun':'MapPin',19)}${daily?'Today’s creature':a.group+' • '+a.kind}</div>
       <h1 class="${a.name.length>18&&!wide?'long':''}">${title}${rays}</h1>
-      <p>${a.hook}</p>
+      ${readingParagraph(a,'hook')}
       <div class="actions">${action(a)}${film(a)}</div>
     </div>
   </section>`
@@ -490,7 +491,7 @@ function dossier(a){
     <section class="dossier">
       <h2>Get to know me</h2>
       <p class="location">${icon('MapPin',19)} ${a.place}</p>
-      ${[...a.facts,a.lab,a.extra,['Try it yourself',a.try]].map(([q,answer],i)=>`<details ${i===0?'open':''}><summary>${q}${icon('ChevronDown')}</summary><p>${answer}</p></details>`).join('')}
+      ${[...a.facts,a.lab,a.extra,['Try it yourself',a.try]].map(([q,answer],i)=>`<details ${i===0?'open':''}><summary>${q}${icon('ChevronDown')}</summary>${i<5?readingParagraph(a,i):"<p>"+answer+"</p>"}</details>`).join('')}
     </section>`
 }
 function video(a){
@@ -511,9 +512,11 @@ function mission(a,earnedStamp){
   const tier=currentTier(count)
   const promotion=earnedStamp&&tiers[tier].at===count
   const complete=earnedStamp&&count===catalog.length
-  const [title,body] = step<3 ? a.facts[step] : step===3 ? ['Watch closely',a.watch] :
-    step===4 ? a.lab : step===5 ? [a.quiz[0],''] :
-    promotion ? [tiers[tier].title,''] : complete ? [`All ${count} stamps collected!`,''] : ['Mission complete!','']
+  const title = step<3 ? a.facts[step][0] : step===3 ? 'Watch closely' :
+    step===4 ? a.lab[0] : step===5 ? a.quiz[0] :
+    promotion ? tiers[tier].title : complete ? `All ${count} stamps collected!` : 'Mission complete!'
+  const body = step<3 ? readingParagraph(a,step) : step===3 ? '<p>'+a.watch+'</p>' :
+    step===4 ? readingParagraph(a,3) : ''
   const result=promotion?tierName(tier)+' unlocked!':earnedStamp?'Stamp collected!':tiers[tier].title
   const offset = (catalog.indexOf(a)+1)%3
   const choices = [0,1,2].map(i=>(i+offset)%3)
@@ -529,7 +532,7 @@ function mission(a,earnedStamp){
       <div class="lessonText">
         <div class="kicker">${icon(done?'Medal':step<3?'Zap':step===3?'Eye':step===4?'FlaskConical':'CircleHelp',20)}${done?result:steps[step]+' · '+(step+1)+' / 6'}</div>
         <h1>${title}</h1>
-        ${body?'<p>'+body+'</p>':''}
+        ${body}
         ${step===3?videoInfo(a):''}
         ${step===5?`<div class="answers">${choices.map((v,i)=>`<button data-act="answer" data-id="${v}"><b>${'ABC'[i]}</b>${a.quiz[v+1]}</button>`).join('')}</div><div role="status" id="response"></div>`:''}
         ${done?habitatButton(a)+askMore.button(a,true):''}
@@ -607,6 +610,16 @@ popup.addEventListener('click',e=>{
 function settings(){
   modal(`<div class="dialogPad">
     <h2 id="dialogTitle">Settings</h2>
+    <div class="readingSetting">
+      <label for="readingGrade">${icon('BookOpen',21)} Reading level</label>
+      <div class="gradePicker">
+        <select id="readingGrade" aria-describedby="gradeHint">
+          ${readingRanges.map((range,i)=>`<option value="${i}" ${i===state.readingGrade?'selected':''}>Grade ${i||'K'} · ${range}</option>`).join('')}
+        </select>
+        ${icon('ChevronDown',20)}
+      </div>
+      <small id="gradeHint">Lexile® ranges are approximate guides.</small>
+    </div>
     <div class="preferences">${preferences.map(({key,label,hint,glyph})=>`
       <label class="preference">
         <span class="prefIcon">${icon(glyph,23)}</span>
@@ -675,10 +688,10 @@ function speak(text){
   const narrator = window.speechSynthesis
   const lesson = $('.lessonText')
   const content = text || (lesson ? current.name+'. '+[...lesson.querySelectorAll('.celebrate .kicker, h1, h2, p, .answers button, #response')].filter(el=>el.offsetHeight).map(el=>el.innerText).join('. ') :
-    page==='story'?[current.name,current.species,current.organization,current.title,...current.story,
+    page==='story'?[current.name,current.species,current.organization,current.title,...current.story.map((_,i)=>readingText(current,i)),
       $('.storyFollow').open?current.followUp.text:'',current.question,$('.storyQuestion').open?current.answer:''].filter(Boolean).join('. '):
-    page==='today'?today.name+'. '+today.hook+' Start mission or watch video. Explore rescue stories about '+rescues.map(r=>r.name).join(', ')+'. Tomorrow’s mystery. '+tomorrow.clue:
-    page==='animal'?current.name+'. '+current.hook+' '+[...document.querySelectorAll('.dossier details[open]')].map(el=>el.innerText).join(' '):
+    page==='today'?today.name+'. '+readingText(today,'hook')+' Start mission or watch video. Explore rescue stories about '+rescues.map(r=>r.name).join(', ')+'. Tomorrow’s mystery. '+tomorrow.clue:
+    page==='animal'?current.name+'. '+readingText(current,'hook')+' '+[...document.querySelectorAll('.dossier details[open]')].map(el=>el.innerText).join(' '):
     page==='map' ? ['World map', $('.pickText').innerText].join('. '):
     page==='passport' ? $('.passportTop').innerText:
     [$('h1').innerText,...filteredAnimals().map(a=>a.name+(unlocked(a)?'':', unlocks at '+unlockAt.get(a.id)+' stamps')),$('.empty')?.innerText].filter(Boolean).join('. '))
@@ -746,6 +759,12 @@ function render(){
   }
 }
 
+document.addEventListener('change',e=>{
+  if(e.target.id!=='readingGrade')return
+  state.readingGrade=Number(e.target.value)
+  save()
+  refreshReading()
+})
 document.addEventListener('input',e=>{
   if(e.target.dataset.pref){
     state[e.target.dataset.pref]=e.target.checked
