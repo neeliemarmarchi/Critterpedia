@@ -101,6 +101,8 @@ function rescueShelf(){
 function storyView(r){
   const finished=state.stories.includes(r.id)
   const next=rescues[(rescues.indexOf(r)+1)%rescues.length]
+  const update=r.followUp
+  const checked=new Date(update.checked).toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'})
   return `<section class="storyPage">
     <a href="#today" class="link back">${icon('ArrowLeft',18)} Today</a>
     <div class="storyTop">
@@ -112,7 +114,16 @@ function storyView(r){
     </div>
     <div class="storyBody"><h2>${r.title}</h2>
     ${r.story.map(p=>'<p>'+p+'</p>').join('')}
-    <details><summary>${r.question} ${icon('ChevronDown')}</summary><p>${r.answer}</p></details>
+    <details class="storyFollow">
+      <summary>${icon('RefreshCw',20)} Follow Up ${icon('ChevronDown')}</summary>
+      <p>${update.text}</p>
+      <div class="followMeta">
+        <small>Checked <time datetime="${update.checked}">${checked}</time></small>
+        <a class="link" href="${update.url||r.url}" target="_blank" rel="noopener noreferrer"
+          aria-label="Check for updates on ${r.name} at ${r.organization} (opens in a new tab)">Check for updates ${icon('ArrowRight',17)}</a>
+      </div>
+    </details>
+    <details class="storyQuestion"><summary>${r.question} ${icon('ChevronDown')}</summary><p>${r.answer}</p></details>
     <div class="actions">
       ${finished?'<a class="btn green" href="#passport" data-badges="stories">'+icon('Check')+' In my passport</a>':'<button class="btn gold" data-act="storyStamp" data-id="'+r.id+'">Collect badge '+icon('Medal')+'</button>'}
       <a class="link" href="#story/${next.id}">Meet ${next.name} ${icon('ArrowRight',18)}</a></div>
@@ -163,7 +174,7 @@ const askMore=(()=>{
     const tokens=s=>s.toLowerCase().match(/\p{L}+/gu)?.map(t=>t.replace(/s$/,''))||[]
     const stop=new Set(tokens(a.name+' what why this does when have would could should these their where there then with that they from your animal about like some very other them much many than will into were which how'))
     const words=[...new Set(tokens(q).filter(t=>t.length>2&&!stop.has(t)))]
-    const topics=a.story?[...a.story.map(p=>['',p]),[a.question,a.answer]]:
+    const topics=a.story?[...a.story.map(p=>['',p]),[a.question,a.answer],['Follow Up',a.followUp.text]]:
       [...a.facts,a.lab,a.extra,[a.quiz[0],a.quiz[5]]]
     const related=topics.map(([title,body])=>{
       const terms=new Set(tokens(title+' '+body))
@@ -175,6 +186,10 @@ const askMore=(()=>{
     if(a.id==='duncan'&&/\b(free|release\w*|home|wild|outside|fence|escape\w*|enclosure)\b/.test(q)){
       clue='Duncan practiced moving in an outdoor enclosure. The ranch said he still needed more practice. This story doesn’t tell us if he went free later.'
       next='What would you look for in a new report to find out if Duncan went back to the wild?'
+    }
+    if(a.story&&/\b(latest|updates?|follow up|happened next|how is .+ now)\b/.test(q)){
+      clue=a.followUp.text
+      next=null
     }
     if(a.id==='axolotl'&&/\b(gill\w*|frill\w*|breath\w*|feather\w*|oxygen)\b/.test(q)){
       clue='The pink frills are gills. Their tiny threads give water lots of places to touch, so oxygen can move into the blood.'
@@ -625,7 +640,8 @@ function credits(){
     <p>This demo matches questions to the animal’s lesson. It uses simple word patterns to award five creativity points once per animal for imagining, comparing or inventing. No model runs here. Only the animal and completed question types go into the passport. The app never saves or sends the question.</p>
     <h3>Original rescue stories</h3>
     <p>These are short retellings of published accounts, not live updates or partnerships. The links below go to the organizations’ websites and may include difficult topics. Only Rosa’s photo shows the individual in the story.</p>
-    <ul>${rescues.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.name} · ${r.organization}</a></li>`).join('')}</ul>
+    <ul>${rescues.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.name} · ${r.organization}</a>
+      ${(r.followUp.sources||[]).map(([label,url])=>` · <a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`).join('')}</li>`).join('')}</ul>
     ${mapCredits()}
     <h3>Photographs</h3>
     <p>Photos from Wikimedia Commons were resized, converted to WebP and framed to fit each screen. Each keeps its original license. The giant squid photo is a scientific specimen. The app icon uses the red panda photo.</p>
@@ -659,7 +675,8 @@ function speak(text){
   const narrator = window.speechSynthesis
   const lesson = $('.lessonText')
   const content = text || (lesson ? current.name+'. '+[...lesson.querySelectorAll('.celebrate .kicker, h1, h2, p, .answers button, #response')].filter(el=>el.offsetHeight).map(el=>el.innerText).join('. ') :
-    page==='story'?[current.name,current.species,current.organization,current.title,...current.story,current.question,$('.storyBody details[open]')?current.answer:''].join('. '):
+    page==='story'?[current.name,current.species,current.organization,current.title,...current.story,
+      $('.storyFollow').open?current.followUp.text:'',current.question,$('.storyQuestion').open?current.answer:''].filter(Boolean).join('. '):
     page==='today'?today.name+'. '+today.hook+' Start mission or watch video. Explore rescue stories about '+rescues.map(r=>r.name).join(', ')+'. Tomorrow’s mystery. '+tomorrow.clue:
     page==='animal'?current.name+'. '+current.hook+' '+[...document.querySelectorAll('.dossier details[open]')].map(el=>el.innerText).join(' '):
     page==='map' ? ['World map', $('.pickText').innerText].join('. '):

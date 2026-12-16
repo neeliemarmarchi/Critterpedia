@@ -427,6 +427,15 @@ img.art{display:block;width:100%;height:100%;object-fit:cover}
 .storyBody p{margin:16px 0;font-size:19px}
 .storyBody details{background:#fff2c6;border-radius:20px;padding:17px 23px}
 .storyBody summary{font:550 21px/1.3 var(--heading);gap:10px}
+.storyBody .storyFollow{background:var(--mint);margin-bottom:12px;padding:9px 20px}
+.storyFollow summary{color:var(--leaf);justify-content:flex-start}
+.storyFollow .i-ChevronDown{margin-left:auto}
+.storyFollow p{margin:6px 0 12px}
+.followMeta{display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap;border-top:1px solid #124c3526;padding-top:6px}
+.followMeta small{font-size:14px;padding:5px 0}
+.followMeta .link{font-size:16px;padding-right:4px;max-width:100%}
+.followMeta .i-ArrowRight{transform:rotate(-45deg)}
+.bigText .followMeta small{font-size:18px}
 .storySource{margin-top:26px;font:800 15px Nunito,sans-serif}
 .rescueBadges{margin:35px 0 45px}
 @media(max-width:955px){

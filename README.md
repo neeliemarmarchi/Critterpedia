@@ -77,6 +77,8 @@ Open **My passport → My badges** to see your 3D rewards, rescue badges and act
 
 ## 🦊 Real animals with stories to tell
 
+Tap **Follow Up** below a story for a dated update. Choose **Check for updates** to visit the rescue organization’s page with a grown-up.
+
 Meet [Duncan the gray fox](https://neeliemarmarchi.github.io/Critterpedia/#story/duncan) at Wild Heart Ranch or find out how [Rosa the sea otter](https://neeliemarmarchi.github.io/Critterpedia/#story/rosa) helped raise 15 pups at Monterey Bay Aquarium. Then visit [Yatta the elephant](https://neeliemarmarchi.github.io/Critterpedia/#story/yatta) and [Ditto the sea lion](https://neeliemarmarchi.github.io/Critterpedia/#story/ditto).
 
 Follow **Grown-ups & credits** in the app to explore the original reports and science guides, from [San Diego Zoo’s axolotls](https://animals.sandiegozoo.org/animals/axolotl) to [Monterey Bay Aquarium’s giant Pacific octopus](https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/giant-pacific-octopus). The rescue stories retell published accounts. Only Rosa’s photo shows the individual in the story.

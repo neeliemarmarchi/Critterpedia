@@ -5,6 +5,10 @@ const rescues = [
     id:'duncan', name:'Duncan', species:'Gray fox', photo:'fox', individual:false,
     organization:'Wild Heart Ranch', place:'Oklahoma, USA',
     url:'https://www.4thewild.org/blank',
+    followUp:{
+      checked:'2026-12-15',
+      text:'Duncan could move around his outdoor pen. His carers hoped he would get stronger as he grew. The ranch hasn’t said on his page whether he returned to the wild.'
+    },
     title:'A big step outdoors',
     story:[
       'When Duncan arrived at Wild Heart Ranch, a neck injury had left this little gray fox unable to move.',
@@ -18,6 +22,10 @@ const rescues = [
     id:'rosa', name:'Rosa', species:'Sea otter', photo:'otter', individual:true,
     organization:'Monterey Bay Aquarium', place:'California, USA',
     url:'https://www.montereybayaquarium.org/about-us/stories/rosa-as-she-ages',
+    followUp:{
+      checked:'2026-12-15',
+      text:'Rosa died peacefully on June 5, 2024, with her caretakers beside her. The aquarium remembers her as one of its most experienced foster moms.'
+    },
     title:'The pup who helped 15 pups',
     story:[
       'When rescuers found Rosa in 1999, she was only four weeks old. She weighed about as much as a small bag of flour.',
@@ -31,6 +39,15 @@ const rescues = [
     id:'yatta', name:'Yatta', species:'African elephant', photo:'elephant', individual:false,
     organization:'Sheldrick Wildlife Trust', place:'Tsavo, Kenya',
     url:'https://www.sheldrickwildlifetrust.org/news/fieldnotes/december-2022',
+    followUp:{
+      checked:'2026-12-15',
+      text:'Yatta is a grandmother! Her daughter Yetu introduced baby Yasmin to the keepers in December 2025. In May 2026, Yatta visited again with three of her own calves, Yara, Yoyo and Yogi.',
+      url:'https://www.sheldrickwildlifetrust.org/orphans/yatta',
+      sources:[
+        ['Meet Yasmin','https://www.sheldrickwildlifetrust.org/news/updates/yetu-yasmin'],
+        ['May 2026 diary','https://www.sheldrickwildlifetrust.org/keepers-diaries/may-2026/ithumba-unit']
+      ]
+    },
     title:'An elephant leads the way',
     story:[
       'In 1999, workers in Kenya heard a baby elephant calling. She had lost her mother. They helped her across a river and took her to people who could care for her.',
@@ -44,6 +61,10 @@ const rescues = [
     id:'ditto', name:'Ditto', species:'California sea lion', photo:'lion', individual:false,
     organization:'The Marine Mammal Center', place:'California, USA',
     url:'https://www.marinemammalcenter.org/patients/csl-17416',
+    followUp:{
+      checked:'2026-12-15',
+      text:'Ditto went back to the ocean on September 4, 2026. Her record ends at Chimney Rock, so we don’t know where she swam next.'
+    },
     title:'Back to the Pacific',
     story:[
       'A sea lion pup named Ditto needed help at Pajaro Dunes in California. When she arrived at The Marine Mammal Center on June 3, 2026, she weighed 16 kilograms, about 35 pounds.',
