@@ -20,7 +20,7 @@ const preferences = [
 const state = { first:day(), readingGrade:defaultGrade, saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, quests:{}, questIntro:false, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
 let permanent = true
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))) } catch { permanent = false }
-if(!Number.isInteger(state.readingGrade)||!readingRanges[state.readingGrade]) state.readingGrade=defaultGrade
+if(!readingGrades.includes(state.readingGrade)) state.readingGrade=defaultGrade
 function save(){
   try { localStorage.setItem(storageKey, JSON.stringify(state)) } catch { permanent = false }
 }
@@ -613,12 +613,11 @@ function settings(){
     <div class="readingSetting">
       <label for="readingGrade">${icon('BookOpen',21)} Reading level</label>
       <div class="gradePicker">
-        <select id="readingGrade" aria-describedby="gradeHint">
-          ${readingRanges.map((range,i)=>`<option value="${i}" ${i===state.readingGrade?'selected':''}>Grade ${i||'K'} · ${range}</option>`).join('')}
+        <select id="readingGrade">
+          ${readingGrades.map(grade=>`<option value="${grade}" ${grade===state.readingGrade?'selected':''}>Grade ${grade||'K'}</option>`).join('')}
         </select>
         ${icon('ChevronDown',20)}
       </div>
-      <small id="gradeHint">Lexile® ranges are approximate guides.</small>
     </div>
     <div class="preferences">${preferences.map(({key,label,hint,glyph})=>`
       <label class="preference">

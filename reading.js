@@ -1,8 +1,4 @@
-// Grade reference ranges from Scholastic's Reading Levels Resource Chart and
-// https://hub.lexile.com/lexile-quantile-measures-supporting-student-college-and-career-readiness/
-// These guide selection. The passages have no measured Lexile scores.
-const readingRanges = ['BR40L–230L','190L–530L','420L–650L','520L–820L','740L–940L',
-  '830L–1010L','925L–1070L','970L–1120L','1010L–1185L']
+const readingGrades = [0,1,2,3,4,5,6,7,8]
 const defaultGrade = 3
 
 // Each entry has a short sentence, a second detail, a comprehension prompt,

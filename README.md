@@ -99,7 +99,7 @@ Open [Explore](https://neeliemarmarchi.github.io/Critterpedia/#explore) and sear
 
 Tap the speaker to hear a page. Open the gear beside it for **Bigger text**, **Colorblind colors**, **Sound effects** and **Minimal distractions**. The last option quiets effects, skips confetti and pauses automatic movement. Tap a video to play it.
 
-Choose **Settings → Reading level** to adjust the animal introductions, facts, science labs and rescue stories from kindergarten through grade 8. Read-aloud follows the selected text. Grade 3 keeps the original wording. The ranges use [Scholastic’s reading guide](https://shop.scholastic.com/teachers-ecommerce/teacher/guided-reading-leveling-chart.sohu.html) and the [Lexile grade chart](https://hub.lexile.com/lexile-quantile-measures-supporting-student-college-and-career-readiness/) for reference. The passages have no official Lexile measures.
+Choose **Settings → Reading level** to adjust the animal introductions, facts, science labs and rescue stories from kindergarten through grade 8. Read-aloud follows the selected text. Grade 3 keeps the original wording.
 
 Progress, favorites and settings stay in this browser. Read-aloud uses your device’s speech service. The illustrated map shows one place each species lives and never asks for your location.
 
