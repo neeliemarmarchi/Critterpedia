@@ -99,6 +99,8 @@ Open [Explore](https://neeliemarmarchi.github.io/Critterpedia/#explore) and sear
 
 Tap the speaker to hear a page. Open the gear beside it for **Bigger text**, **Colorblind colors**, **Sound effects** and **Minimal distractions**. The last option quiets effects, skips confetti and pauses automatic movement. Tap a video to play it.
 
+Open [Feedback](https://neeliemarmarchi.github.io/Critterpedia/#feedback) near the bottom of Today to request an animal or zoo, suggest a feature or share a comment. A grown-up can review and copy the note. Critterpedia discards drafts when the dialog closes and does not send them to a server.
+
 Choose **Settings → Reading level** to adjust the animal introductions, facts, science labs and rescue stories from kindergarten through grade 8. Read-aloud follows the selected text. Grade 3 keeps the original wording.
 
 Progress, favorites and settings stay in this browser. Read-aloud uses your device’s speech service. The illustrated map shows one place each species lives and never asks for your location.

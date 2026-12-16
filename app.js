@@ -150,6 +150,8 @@ function updateHeader(){
 }
 // Ask More is an offline mock. Only the animal and the kind of question
 // earned go in the passport. Do not put a child's words in storage or URLs.
+const hasPersonalDetails=q=>/@|https?:|www\.|\d(?:[\s().+\-]*\d){5,}|\b(my (name|address|phone|school|email) is|i live at)\b/i.test(q)
+
 const askMore=(()=>{
   const points=5
   const kinds=[
@@ -261,7 +263,7 @@ const askMore=(()=>{
         error.textContent=msg
         input.focus()
       }
-      if(/@|https?:|www\.|\d(?:[\s().+\-]*\d){5,}|\b(my (name|address|phone|school|email) is|i live at)\b/i.test(q))
+      if(hasPersonalDetails(q))
         return warn('Keep personal details private. Try asking just about the animal.')
       if((q.match(/\p{L}+/gu)||[]).length<2||kinds.some(k=>q.toLowerCase().replace(/[^\p{L} ]/gu,'').trim()===k.starter.toLowerCase()))
         return warn('Add a little more. What would you like to find out?')
@@ -362,7 +364,10 @@ function todayPage(){
       <div class="question" aria-hidden="true">?</div>
       <div><h2>Tomorrow’s mystery</h2><p>${tomorrow.clue}</p>
       <details><summary>Get a hint ${icon('ChevronDown',16)}</summary><p>My name starts with “${tomorrow.name[0]}”. You can find me in ${tomorrow.place}.</p></details></div>
-    </aside>`
+    </aside>
+    <button class="askLaunch askShort feedbackLaunch" data-act="feedback" aria-haspopup="dialog">
+      <span class="askIcon">${icon('MessageCircleQuestion',20)}</span><strong>Feedback</strong>${icon('ChevronRight',18)}
+    </button>`
 }
 function filteredAnimals(){
   return catalog.filter(a=>(page!=='favorites'||isSaved(a)) &&
@@ -607,6 +612,98 @@ popup.addEventListener('click',e=>{
   const box=popup.getBoundingClientRect()
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closePopup()
 })
+// Drafts live only for the lifetime of the dialog. User text stays out of HTML.
+function feedback(){
+  const topics=[
+    ['PawPrint','Request an animal','Which animal should we add?','A black-footed ferret'],
+    ['MapPin','Add my hometown zoo','What’s the zoo called?','Just the zoo name, like Lincoln Park Zoo'],
+    ['Lightbulb','Suggest a feature','What should Critterpedia do?','I’d love a nighttime map…'],
+    ['Heart','Share feedback','What did you like or want to change?','My favorite part was…']
+  ]
+  modal(`<div class="askPad">
+    <div class="askHeading"><div class="askPhoto">${photoImage('ranger',false)}</div>
+      <h2 id="dialogTitle">Feedback</h2></div>
+    <div class="feedbackTopics">${topics.map(([glyph,label],i)=>`
+      <button type="button" data-topic="${i}"><span class="askIcon">${icon(glyph,22)}</span>
+        ${label}${icon('ChevronRight',19)}</button>`).join('')}
+    </div>
+    <form id="feedbackForm" autocomplete="off" hidden>
+      <button type="button" class="link" id="topicBack">${icon('ArrowLeft',18)} All topics</button>
+      <label for="feedbackInput"></label>
+      <textarea id="feedbackInput" rows="4" maxlength="300" spellcheck="false" aria-describedby="feedbackHint feedbackError"></textarea>
+      <div class="askMeta"><span id="feedbackHint">Leave out your name, school and contact details.</span><span id="feedbackCount"></span></div>
+      <p id="feedbackError" role="alert"></p>
+      <button type="submit" class="btn gold">Review with a grown-up ${icon('ArrowRight',20)}</button>
+    </form>
+    <div id="feedbackReview" hidden>
+      <button type="button" class="link" id="feedbackEdit">${icon('ArrowLeft',18)} Edit</button>
+      <label for="feedbackMessage">For a grown-up</label>
+      <textarea id="feedbackMessage" rows="5" readonly></textarea>
+      <p class="askInfo">Copy this note to share it. Critterpedia doesn’t send or save it.</p>
+      <button type="button" class="btn gold" id="feedbackCopy">Copy feedback</button>
+      <p role="status" id="copyStatus"></p>
+      <button type="button" class="link" data-act="close">Done ${icon('Check',18)}</button>
+    </div>
+  </div>`,'askDialog feedbackDialog')
+  const menu=$('.feedbackTopics',popup)
+  const form=$('#feedbackForm')
+  const input=$('#feedbackInput')
+  const error=$('#feedbackError')
+  const review=$('#feedbackReview')
+  const message=$('#feedbackMessage')
+  const status=$('#copyStatus')
+  const drafts=[]
+  let topic
+  function display(panel,focus){
+    for(const part of [menu,form,review])part.hidden=part!==panel
+    popup.scrollTop=0
+    focus.focus({preventScroll:true})
+  }
+  function update(){
+    drafts[topic]=input.value
+    $('#feedbackCount').textContent=input.value.length+'/'+input.maxLength
+    input.removeAttribute('aria-invalid')
+    error.textContent=''
+  }
+  input.oninput=update
+  for(const button of menu.children){
+    button.onclick=()=>{
+      topic=Number(button.dataset.topic)
+      $('label',form).textContent=topics[topic][2]
+      input.placeholder=topics[topic][3]
+      input.value=drafts[topic]||''
+      update()
+      display(form,input)
+    }
+  }
+  $('#topicBack').onclick=()=>display(menu,menu.children[topic])
+  $('#feedbackEdit').onclick=()=>display(form,input)
+  form.onsubmit=event=>{
+    event.preventDefault()
+    const text=input.value.trim()
+    const privateInfo=hasPersonalDetails(text)
+    if(!/\p{L}/u.test(text)||privateInfo){
+      error.textContent=privateInfo?'Please remove personal details and links.':'Write your idea first.'
+      input.setAttribute('aria-invalid','true')
+      input.focus()
+      return
+    }
+    message.value='Critterpedia · '+topics[topic][1]+'\n\n'+text
+    status.textContent=''
+    display(review,$('#feedbackCopy'))
+  }
+  $('#feedbackCopy').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(message.value)
+      status.textContent='Copied! Paste it into your message.'
+    }catch{
+      message.focus()
+      message.select()
+      status.textContent='Select the note and choose Copy.'
+    }
+  }
+}
+
 function settings(){
   modal(`<div class="dialogPad">
     <h2 id="dialogTitle">Settings</h2>
@@ -752,9 +849,10 @@ function render(){
     onNextPassport=false
     $('#badges').scrollIntoView({block:'start'})
   }
-  if(route==='settings'){
+  if(route==='settings'||route==='feedback'){
     history.replaceState(history.state,'','#today')
-    settings()
+    if(route==='feedback')feedback()
+    else settings()
   }
   if(openAsk&&(page==='animal'||page==='story')){
     history.replaceState(history.state,'','#'+page+'/'+current.id)
@@ -827,6 +925,7 @@ document.addEventListener('click',e=>{
       b.outerHTML='<a class="btn green" href="#passport" data-badges="stories">'+icon('Check')+' In my passport</a>'
       announce('Rescue badge collected!')
       break
+    case 'feedback':feedback();break
     case 'settings':settings();break
     case 'profile':profile();break
     case 'credits':

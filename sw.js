@@ -1,10 +1,10 @@
 // On HTTPS or localhost, remember previously visited pages and photos.
 // Videos stream on demand and stay out of the browser cache managed here.
 const prefix='creature-protocol-'
-const version=prefix+'12'
+const version=prefix+'13'
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(version).then(cache=>cache.addAll([
-   './','./index.html','./style.css?v=12','./app.js?v=12','./reading.js?v=12','./photos.js','./rescues.js','./icons.js','./week.js','./creatures.js','./world.js','./lessons.js','./effects.js','./quests.js','./habitats.js','./models.js','./assets/three.min.js',
+   './','./index.html','./style.css?v=13','./app.js?v=13','./reading.js?v=12','./photos.js','./rescues.js','./icons.js','./week.js','./creatures.js','./world.js','./lessons.js','./effects.js','./quests.js','./habitats.js','./models.js','./assets/three.min.js',
    './assets/fredoka.woff2','./assets/nunito.woff2','./assets/paw.svg','./assets/contours.svg',
    './assets/photos/ranger.webp','./assets/photos/octopus.webp','./assets/axolotl-search.png'
  ].map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()))
