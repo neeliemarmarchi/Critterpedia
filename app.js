@@ -14,10 +14,10 @@ function day(){
 const preferences = [
   {key:'bigText', label:'Bigger text', hint:'Make words easier to read.', glyph:'Type'},
   {key:'colorblind', label:'Colorblind colors', hint:'Use blue, orange and extra symbols.', glyph:'Palette'},
-  {key:'effects', label:'Sound effects', hint:'Play button pops and badge chimes.', glyph:'Volume2'},
+  {key:'effects', label:'Sound effects', hint:'Play button pops, quest sounds and badge chimes.', glyph:'Volume2'},
   {key:'calm', label:'Minimal distractions', hint:'Stop animations and play videos only when you tap.', glyph:'PauseCircle'}
 ]
-const state = { first:day(), saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
+const state = { first:day(), saved:[], stories:[], stamps:[], questionStars:[], steps:{}, weeks:{}, quests:{}, questIntro:false, focus:null, mapId:null, avatar:'ranger', auto:false, effects:true, bigText:false, colorblind:false, calm:false }
 let permanent = true
 try { Object.assign(state, JSON.parse(localStorage.getItem(storageKey))) } catch { permanent = false }
 function save(){
@@ -113,17 +113,14 @@ function storyView(r){
     ${r.story.map(p=>'<p>'+p+'</p>').join('')}
     <details><summary>${r.question} ${icon('ChevronDown')}</summary><p>${r.answer}</p></details>
     <div class="actions">
-      ${finished?'<a class="btn green" href="#passport">'+icon('Check')+' In my passport</a>':'<button class="btn gold" data-act="storyStamp" data-id="'+r.id+'">Collect badge '+icon('Medal')+'</button>'}
+      ${finished?'<a class="btn green" href="#passport" data-badges="stories">'+icon('Check')+' In my passport</a>':'<button class="btn gold" data-act="storyStamp" data-id="'+r.id+'">Collect badge '+icon('Medal')+'</button>'}
       <a class="link" href="#story/${next.id}">Meet ${next.name} ${icon('ArrowRight',18)}</a></div>
       ${askMore.button(r,true)}
       <button class="link storySource" data-act="credits">${icon('Info',17)} Grown-ups · Original story &amp; credits</button>
     </div>
   </section>`
 }
-function rescueBadges(){
-  if(!state.stories.length)return ''
-  return `<div class="rescueBadges"><h2>Rescue stories</h2><div class="stamps">${rescues.filter(r=>state.stories.includes(r.id)).map(r=>`<a href="#story/${r.id}" class="stamp won"><div class="seal">${photoImage(r.photo,false)}<span>${icon('Heart',16)}</span></div>${r.name}</a>`).join('')}</div></div>`
-}
+
 function licenseLink(license){
   const href = license==='CC0'?'https://creativecommons.org/publicdomain/zero/1.0/':
     license.startsWith('CC ')?'https://creativecommons.org/licenses/'+license.slice(3).toLowerCase().replaceAll(' ','/')+'/':''
@@ -402,7 +399,7 @@ function weekView(a){
   return `<section class="weekPage">
     <a href="#animal/${a.id}" class="back link">${icon('ArrowLeft',18)} ${a.name}</a>
     <h1>Creature week</h1>
-    <p>${week?(last?'You finished all seven activities!':week.done.length+' of 7 activities complete'):'Try an activity each day or pick any number to explore.'}</p>
+    <p>${week?(last?'You earned your Creature week badge!':week.done.length+' of 7 activities complete'):'Try an activity each day or pick any number to explore.'}</p>
     <div class="dayPicker">${weekTopics.map((topic,i)=>`<button aria-label="Day ${i+1}, ${topic}" aria-pressed="${i===selectedDay}" data-act="day" data-id="${i}">${i+1}${week?.done.includes(i)?icon('Check',14):''}</button>`).join('')}</div>
     <article class="lesson">
       <div class="lessonImage">${selectedDay===1?video(a):picture(a,true)+zoomButton(a.id)}</div>
@@ -411,7 +408,7 @@ function weekView(a){
       <h2>${weekTopics[selectedDay]}</h2><p>${weekTasks[a.id][selectedDay]}</p>
       ${!finished?`<button class="btn gold" data-act="finishDay">I did it! ${icon('Check')}</button>`:
         `<strong class="finished">${icon('CheckCircle2',19)} Activity complete</strong>
-        ${!last?`<button class="btn gold" data-act="day" data-id="${weekTopics.findIndex((t,i)=>!week.done.includes(i))}">Next activity ${icon('ArrowRight')}</button>`:'<a class="btn green" href="#explore">Explore creatures</a>'}`}
+        ${!last?`<button class="btn gold" data-act="day" data-id="${weekTopics.findIndex((t,i)=>!week.done.includes(i))}">Next activity ${icon('ArrowRight')}</button>`:'<a class="btn green" data-badges="weeks" href="#passport">See my badges '+icon("Medal",20)+'</a>'}`}
       </div>
     </article>
     ${askMore.button(a,true)}
@@ -464,7 +461,7 @@ function passport(){
       ${next?`<a class="btn gold" href="#mission/${next.id}">${n?'Next mission':'Start mission'} ${icon('ArrowRight')}</a>`:'<a class="btn gold" href="#map">'+icon('Globe2',22)+' World map '+icon('ArrowRight')+'</a>'}
     </div>
     ${next?mapInvite():''}
-    ${rescueBadges()}
+    ${badgeBook()}
     <h2>Creature stamps</h2>
     <p>${n===catalog.length?'Tap a stamp to visit again.':mapUnlocked()?`${n} of ${catalog.length} collected. Finish a mission for a stamp. Tap a stamp to play in 3D.`:'Finish a mission to earn a stamp. Each animal counts once.'}</p>
     <div class="stamps">${catalog.map(passportStamp).join('')}</div>
@@ -584,7 +581,10 @@ function modal(contents, cls=''){
 let exitHabitat
 function closePopup(){
   if(popup.open&&popup.classList.contains('askDialog'))stopReading()
-  if(exitHabitat){exitHabitat();exitHabitat=null;stopReading()}
+  if(exitHabitat){
+    exitHabitat();exitHabitat=null;stopReading()
+    if($('#badges'))$('#badges').outerHTML=badgeBook()
+  }
   if(popup.open)popup.close()
   popup.replaceChildren()
 }
@@ -725,6 +725,10 @@ function render(){
   if($('#query'))$('#query').value=query
   main.focus({preventScroll:true})
   window.scrollTo(0,0)
+  if(page==='passport'&&onNextPassport){
+    onNextPassport=false
+    $('#badges').scrollIntoView({block:'start'})
+  }
   if(openAsk&&(page==='animal'||page==='story')){
     history.replaceState(history.state,'','#'+page+'/'+current.id)
     askMore.open(current)
@@ -746,6 +750,7 @@ document.addEventListener('click',e=>{
     !(primary.dataset.act==='next'&&step===steps.length-1&&!stamped(current))) playEffect('pop')
   const link=e.target.closest('a[href^="#"]')
   if(link){
+    if(link.dataset.badges){badgeCategory=link.dataset.badges;onNextPassport=true}
     closePopup()
     if(link.hash===location.hash){e.preventDefault();render()}
     return
@@ -758,6 +763,11 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'ask':askMore.open(byId(id)||rescues.find(r=>r.id===id));break
     case 'locked':explainLock(id);break
+    case 'badgeTab':
+      badgeCategory=id
+      $('#badges').outerHTML=badgeBook()
+      $('.awardTabs [aria-pressed=true]').focus({preventScroll:true})
+      break
     case 'habitat':if(stamped(byId(id)))openHabitat(byId(id));break
     case 'region':choosePick(regions[id]);break
     case 'another':choosePick();break
@@ -778,9 +788,10 @@ document.addEventListener('click',e=>{
       break
     }
     case 'storyStamp':
+      badgeCategory='stories'
       if(!state.stories.includes(id)){state.stories.push(id);celebrateBadge()}
       save()
-      b.outerHTML='<a class="btn green" href="#passport">'+icon('Check')+' In my passport</a>'
+      b.outerHTML='<a class="btn green" href="#passport" data-badges="stories">'+icon('Check')+' In my passport</a>'
       announce('Rescue badge collected!')
       break
     case 'settings':settings();break
@@ -831,7 +842,15 @@ document.addEventListener('click',e=>{
       if(act==='day') selectedDay=Number(id)
       else {
         startWeek()
-        if(!state.weeks[current.id].done.includes(selectedDay))state.weeks[current.id].done.push(selectedDay)
+        const days=state.weeks[current.id].done
+        if(!days.includes(selectedDay)){
+          days.push(selectedDay)
+          if(days.length===7){
+            celebrateBadge()
+            badgeCategory='weeks'
+            announce(current.name+' week badge earned!')
+          }
+        }
         save()
       }
       $('.weekPage').outerHTML=weekView(current)

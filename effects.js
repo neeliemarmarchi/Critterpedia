@@ -18,7 +18,12 @@ function playEffect(effect){
       tone.start(t)
       tone.stop(t+length+.01)
     }
-    if(effect==='pop'){
+    if(effect==='find'){
+      note(740,880,0,.18,.085)
+      note(1108,1320,.085,.28,.08)
+    }else if(effect==='quest'){
+      ;[392,587,784,988,1175].forEach((pitch,i)=>note(pitch*.93,pitch,i*.067,.32,.086))
+    }else if(effect==='pop'){
       note(275,880,0,.135,.18)
       note(560,1080,.028,.078,.052)
     }else{
@@ -29,13 +34,14 @@ function playEffect(effect){
     }
   }catch{ /* Older browsers can still complete missions without audio. */ }
 }
-function celebrateBadge(){
-  playEffect('badge')
+function celebrateBadge(sound='badge'){
+  playEffect(sound)
   if(quietMotion()||!Element.prototype.animate)return
   const layer=document.createElement('div')
   layer.className='confetti'
   layer.setAttribute('aria-hidden','true')
-  document.body.append(layer)
+  const host=popup.open?popup:document.body
+  host.append(layer)
   const colors=['#ffa42d','#31cd93','#59b7ff','#ff6999','#ffdb2d','#9965f8']
   for(let i=0;i<64;i++){
     const bit=document.createElement('i')

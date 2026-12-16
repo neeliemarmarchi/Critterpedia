@@ -63,12 +63,16 @@ Start with five animals in [Explore](https://neeliemarmarchi.github.io/Critterpe
 <p align="center">
   <img src="docs/screenshots/passport.png" width="31%" alt="Passport with 15 animal stamps, five creativity points and all three tiers unlocked.">
   <img src="docs/screenshots/world-map.png" width="31%" alt="Africa on the world map with the giraffe mission ready to start.">
-  <img src="docs/screenshots/giraffe.png" width="31%" alt="A playable giraffe in the grassland beside an acacia tree. Tapping the tree reveals how giraffes reach its leaves.">
+  <img src="docs/screenshots/giraffe.png" width="31%" alt="A giraffe looking for three butterflies on a 3D quest in the grassland.">
 </p>
 
-Earn the giraffe stamp and tap **Explore in 3D**. Steer with the joystick, look for three animal neighbors and tap the acacia tree. Besides its neck, what helps a giraffe reach a leafy snack?
+## ⭐ Follow the stars in 3D
 
-Each animal counts once toward the 24 stamps. Revisit a habitat anytime by tapping a stamp. Rescue badges and creativity points have their own places in your Passport.
+Earn a stamp and tap **Explore in 3D**. Each of the 24 animals has two quests. Open **Quests** to see your progress, then follow the arrow to the gold stars. When the special move button lights up, tap it near the star.
+
+Try finding five fish as an axolotl, then use **Tail flick** by two sunken logs. Or find a hare as a cheetah and **Sprint** past three acacias. Finish both quests and tap **Claim badge**. Your finds stay saved between visits on this browser.
+
+Open **My passport → My badges** to see your 3D rewards, rescue badges and activity badges. Tap a 3D badge to return to its habitat. Collect a rescue badge at the end of each story, or earn an activity badge by finishing all seven days of an animal’s Creature week. Each animal still counts once toward the 24 stamps.
 
 ## 🦊 Real animals with stories to tell
 
@@ -99,7 +103,7 @@ Progress, favorites and settings stay in this browser. Read-aloud uses your devi
 <details>
 <summary><strong>Play on a keyboard or run a local copy</strong></summary>
 
-In a habitat, use the arrow keys or **WASD** to move, **Q** and **E** to turn, and **Escape** to exit. Swimmers also have up and down buttons. Tap **Discover** to cycle through facts. WebGL powers the simplified 3D habitats. The rest of the app works without it.
+In a habitat, use the arrow keys or **WASD** to move, **Q** and **E** to turn, and **Space** for your special move. Press **Escape** to close the quest list or exit the habitat. Swimmers also have up and down buttons. Tap **Discover** to cycle through facts. WebGL powers the simplified 3D habitats. The rest of the app works without it.
 
 Open `index.html` or run the following command in the repository folder and visit [localhost:8000](http://localhost:8000/).
 
