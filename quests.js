@@ -67,34 +67,37 @@ function badgeBook(){
   for(const a of catalog){
     const q=questProgress(a.id),{badge,goals}=trailFor(a.id)
     const n=q.stage
-    const progress=q.ready?'Claim badge':q.earned?'Earned':n===1||q.found[0]?`${goals[n].label} · ${q.found[n]}/${goals[n].count}`:'Start quests'
-    if(stamped(a))games.push({id:a.id,title:badge,earned:q.earned,status:progress,href:null,ready:q.ready,started:!!q.found[0]})
+    const progress=n>=0&&q.found[0]?`${goals[n].label} · ${q.found[n]}/${goals[n].count}`:''
+    if(stamped(a))games.push({id:a.id,title:badge,earned:q.earned,status:q.ready?'Claim badge':progress,action:'Start quests',ready:q.ready})
     const days=state.weeks[a.id]?.done.length||0
-    if(days)activities.push({id:a.id,title:a.name+' week',earned:days===7,status:days===7?'Earned':days+' of 7 activities',href:'#week/'+a.id})
+    if(days)activities.push({id:a.id,title:a.name+' week',earned:days===7,status:days===7?'':days+'/7 activities',href:'#week/'+a.id})
   }
-  const stories=rescues.map(r=>({id:r.photo,title:r.name+'’s helper',earned:state.stories.includes(r.id),href:'#story/'+r.id,status:state.stories.includes(r.id)?'Earned':'Read story'}))
+  const stories=rescues.map(r=>({id:r.photo,title:r.name+'’s helper',earned:state.stories.includes(r.id),href:'#story/'+r.id,action:'Read story'}))
   const categories=[
-    ['3d','3D quests','Box',games,catalog.length,'Earn a stamp to open a habitat. Finish both quests there and claim your badge.'],
-    ['stories','Rescues','Heart',stories,rescues.length,'Collect a badge at the end of each rescue story.'],
-    ['weeks','Activities','Sun',activities,catalog.length,'Finish all seven activities in an animal’s Creature week to earn a badge.']
+    ['3d','3D quests','Box',games,catalog.length],
+    ['stories','Rescues','Heart',stories,rescues.length],
+    ['weeks','Activities','Sun',activities,catalog.length]
   ]
   const earned=list=>list.filter(x=>x.earned).length
   const total=categories.reduce((sum,c)=>sum+earned(c[3]),0)
-  const [,label,glyph,list,max,hint]=categories.find(c=>c[0]===badgeCategory)
-  const priority=item=>item.ready?3:item.earned?2:item.started?1:0
+  const [,label,glyph,list]=categories.find(c=>c[0]===badgeCategory)
+  const priority=item=>item.ready?3:item.earned?2:item.status?1:0
   const cards=list.sort((a,b)=>priority(b)-priority(a)).map(item=>{
     const tag=item.href?'a':'button'
-    return `<${tag} class="awardTile ${item.earned?'awarded':item.ready?'claimable':''}" ${item.href?'href="'+item.href+'"':'data-act="habitat" data-id="'+item.id+'"'}>
-      ${medal(item.id,glyph)}<span>${item.title}<small>${item.earned?icon('Check',15):''}${item.status}</small></span>
+    const label=item.earned?'Earned':item.status||item.action
+    return `<${tag} aria-label="${item.title}, ${label}" class="awardTile ${item.earned?'awarded':item.ready?'claimable':''}" ${item.href?'href="'+item.href+'"':'data-act="habitat" data-id="'+item.id+'"'}>
+      ${medal(item.id,glyph)}<span>${item.title}${item.status?'<small>'+item.status+'</small>':''}</span>
+      ${icon(item.earned?'CheckCircle2':'ChevronRight',20)}
     </${tag}>`
   }).join('')
   return `<section class="badgeBook" id="badges">
     <div class="bookTitle"><h2>${icon('Medal',30)} My badges</h2><strong>${total} earned</strong></div>
-    <div class="awardTabs" role="group" aria-label="Badge categories">${categories.map(([id,name,symbol,items])=>
-      `<button data-act="badgeTab" data-id="${id}" aria-pressed="${badgeCategory===id}">${icon(symbol,19)} ${name} <b>${earned(items)}</b></button>`).join('')}</div>
-    <div aria-live="polite"><p><strong>${earned(list)} of ${max}</strong> · ${hint}</p>
-    <div class="awardGrid" aria-label="${label}">${cards}</div>
-    ${!list.length?`<a class="link" href="#${badgeCategory==='3d'?'explore':'week/'+catalog[0].id}">${badgeCategory==='3d'?'Find an animal':'Try Octopus week'} ${icon('ArrowRight',18)}</a>`:''}</div>
+    <div class="awardTabs" role="group" aria-label="Badge categories">${categories.map(([id,name,symbol,items,max])=>
+      `<button data-act="badgeTab" data-id="${id}" aria-pressed="${badgeCategory===id}">${icon(symbol,19)} ${name} <b>${earned(items)}/${max}</b></button>`).join('')}</div>
+    <div aria-live="polite">
+      ${cards?`<div class="awardGrid" aria-label="${label}">${cards}</div>`:
+        `<a class="link" href="#${badgeCategory==='3d'?'explore':'week/'+catalog[0].id}">${badgeCategory==='3d'?'Find an animal':'Try Octopus week'} ${icon('ArrowRight',18)}</a>`}
+    </div>
   </section>`
 }
 
@@ -106,7 +109,7 @@ function questControls(a){
       <span class="tracker"><b>Quests</b><span></span><i><i></i></i></span>
       <span class="bearing">${icon('ArrowUp',20)}<small></small></span>
     </button>
-    <button class="questHint" hidden>Tap Quests to start your adventure! ${icon('ArrowUp',19)}</button>
+    <button class="questHint" hidden>Tap Quests! ${icon('ArrowUp',19)}</button>
   </div>
   <div class="questToast" role="status" hidden></div>
   <button class="powerButton" aria-keyshortcuts="Space">${icon('Zap',20)} ${move}<kbd>Space</kbd></button>
@@ -150,8 +153,8 @@ function questTracker(a,sites,canvas,on,pause,activate){
           <div><strong>${g.label}</strong><div class="questMeter"><i style="width:${100*n/g.count}%"></i></div></div><b>${n}/${g.count}</b>
         </li>`
       }).join('')}</ol>
-      ${won?'<p>Find this badge in <strong>My passport → 3D quests</strong>.</p>':ready?'<p>Both quests complete. Add your badge to your passport!</p>':`<p>${stage===0?'Follow the arrow to each star. Drag to look around and tap things to learn about them.':'Get close to each gold star and tap <strong>'+move+'</strong>.'}</p>
-      <div class="moveTip">${icon('Zap',20)}<span><b>${move}</b> · ${moveTips[power]} Tap the button or press Space.</span></div>`}
+      ${stage>=0?`<p>${stage===0?'Follow the arrow to each star.':'Tap <strong>'+move+'</strong> near each star.'}</p>
+      <div class="moveTip">${icon('Zap',20)}<span><b>${move}</b> · ${moveTips[power]}</span></div>`:''}
       <button class="questPrimary" data-choice="${ready?'claim':'play'}">${ready?'Claim badge':won?'Keep exploring':log.found[0].length?'Continue quest':'Let’s go!'} ${icon(ready?'Medal':'ArrowRight',21)}</button>
       ${won?'<a class="link" href="#passport" data-choice="passport">See my badges '+icon('BookOpen',19)+'</a>':''}`
     $('.questPrimary',sheet).focus({preventScroll:true})

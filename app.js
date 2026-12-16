@@ -30,18 +30,19 @@ function applyPreferences(){
 // All progress comes from distinct animal stamps, including those from older versions.
 // Each region has a first discovery at 10 and another at 15.
 const tiers = [
-  {at:0, list:animals.slice(0,5)},
-  {at:5, list:animals.slice(5)},
-  {at:10, list:mapAnimals.filter(a=>a.firstInRegion)},
-  {at:15, list:mapAnimals.filter(a=>!a.firstInRegion)}
+  {at:0, title:'Rookie Explorer', list:animals.slice(0,5)},
+  {at:5, title:'Junior Explorer', list:animals.slice(5)},
+  {at:10, title:'Senior Explorer', list:mapAnimals.filter(a=>a.firstInRegion)},
+  {at:15, title:'Grand Master', list:mapAnimals.filter(a=>!a.firstInRegion)}
 ]
 const catalog=tiers.flatMap(t=>t.list)
 const unlockAt=new Map(tiers.flatMap(t=>t.list.map(a=>[a.id,t.at])))
 const animalCount=()=>catalog.filter(stamped).length
 const unlocked=a=>!!a && (stamped(a)||animalCount()>=unlockAt.get(a.id))
 const tierName=i=>i?'Tier '+i:'Starter'
+const currentTier=n=>tiers.findLastIndex(t=>n>=t.at)
 function explainLock(id){
-  const text=`This animal will unlock when you reach ${unlockAt.get(id)} animals.`
+  const text=`Unlocks at ${unlockAt.get(id)} stamps.`
   announce(text,3800)
   if(state.auto){stopReading();speak(text)}
 }
@@ -298,7 +299,7 @@ function heart(a){
 }
 function card(a){
   if(!unlocked(a))return `<article class="card locked">
-    <button class="lockedCard" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">
+    <button class="lockedCard" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} stamps">
       ${picture(a)}<span class="padlock">${icon('LockKeyhole',18)}</span><span class="name">${a.name}</span>
     </button></article>`
   const badge=stamped(a)?'Check':''
@@ -360,7 +361,7 @@ function drawGrid(){
   const lockedGroups=tiers.map((tier,i)=>{
     const group=locked.filter(a=>unlockAt.get(a.id)===tier.at)
     return group.length?`<section class="lockedTier">
-      <h2>${icon('LockKeyhole',21)}${tierName(i)} <span>Unlock at ${tier.at} animals</span></h2>
+      <h2>${icon('LockKeyhole',21)}${tierName(i)} <span>${tier.at} stamps</span></h2>
       ${cards(group)}
     </section>`:''
   }).join('')
@@ -387,7 +388,7 @@ function weekPanel(a,showArt=false){
   return `<section class="weekPanel">
     ${showArt?`<div class="avatar">${picture(a)}</div>`:icon('Sparkles',34)}
     <div><h2>${active?a.name+' week':'Creature week'}</h2>
-    <p>${active?count+' of 7 activities complete':'Spend seven days exploring this animal.'}</p></div>
+    ${count?'<p>'+count+' of 7 activities</p>':''}</div>
     <a class="btn green" href="#week/${a.id}">${active?'Open week':'See activities'} ${icon('ArrowRight',18)}</a>
   </section>`
 }
@@ -399,7 +400,7 @@ function weekView(a){
   return `<section class="weekPage">
     <a href="#animal/${a.id}" class="back link">${icon('ArrowLeft',18)} ${a.name}</a>
     <h1>Creature week</h1>
-    <p>${week?(last?'You earned your Creature week badge!':week.done.length+' of 7 activities complete'):'Try an activity each day or pick any number to explore.'}</p>
+    ${week?`<p>${last?'Week badge earned!':week.done.length+' of 7 activities'}</p>`:''}
     <div class="dayPicker">${weekTopics.map((topic,i)=>`<button aria-label="Day ${i+1}, ${topic}" aria-pressed="${i===selectedDay}" data-act="day" data-id="${i}">${i+1}${week?.done.includes(i)?icon('Check',14):''}</button>`).join('')}</div>
     <article class="lesson">
       <div class="lessonImage">${selectedDay===1?video(a):picture(a,true)+zoomButton(a.id)}</div>
@@ -420,31 +421,27 @@ function startWeek(){
 }
 
 function levelProgress(n){
-  const goal=tiers.findIndex(t=>t.at>n)
-  const remaining=goal<0?0:tiers[goal].at-n
+  const current=currentTier(n)
   const max=tiers.at(-1).at
-  const message=goal<0 ? (n===catalog.length?'All stamps collected!':'All tiers unlocked!') :
-    `${remaining} more animal${remaining===1?'':'s'} to unlock ${tierName(goal)}`
   return `<div class="levelProgress">
     <div class="levelTrack" role="progressbar" aria-label="Tier progress" aria-valuemin="0" aria-valuemax="${max}"
-      aria-valuenow="${Math.min(n,max)}" aria-valuetext="${n} animals. ${message}">
+      aria-valuenow="${Math.min(n,max)}" aria-valuetext="${tierName(current)}, ${tiers[current].title}, ${n} stamps">
       ${tiers.map((tier,i)=>{
         const previous=tiers[i-1]?.at
         const fill=i?Math.max(0,Math.min(1,(n-previous)/(tier.at-previous))):0
         return `${i?`<div class="trail"><div style="width:${fill*100}%"></div></div>`:''}
-          <div class="milestone ${n>=tier.at?'reached':''} ${i===goal?'upNext':''}">
+          <div class="milestone ${n>=tier.at?'reached':''} ${i===current?'currentRank':''}">
             <span>${tier.at||icon('PawPrint',20)}</span>
             <b>${tierName(i)}</b>
           </div>`
       }).join('')}
     </div>
-    <p>${icon(goal<0?'Trophy':'LockKeyhole',17)} ${message}</p>
   </div>`
 }
 function passportStamp(a){
   const locked=!unlocked(a)
   const stamp=`<div class="seal">${picture(a)}${stamped(a)||locked?'<span>'+icon(locked?'LockKeyhole':'Check',18)+'</span>':''}</div>${a.name}`
-  if(locked)return `<button class="stamp stampLocked" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} animals">${stamp}</button>`
+  if(locked)return `<button class="stamp stampLocked" data-act="locked" data-id="${a.id}" aria-label="${a.name}, locked until ${unlockAt.get(a.id)} stamps">${stamp}</button>`
   return `<a class="stamp ${stamped(a)?'won':''}" href="#animal/${a.id}" aria-label="${a.name}, ${stamped(a)?'collected':'not collected'}">${stamp}</a>`
 }
 function passport(){
@@ -454,16 +451,16 @@ function passport(){
     <h1>My passport</h1>
     <div class="passportTop">
       <div class="avatar">${picture(byId(state.avatar))}</div>
-      <div class="explorerLevel"><h2>${n>=tiers[3].at?'World explorer':n>=tiers[2].at?'Wildlife expert':n>=tiers[1].at?'Senior explorer':'Junior explorer'}</h2>
-      <p class="animalCount">Animal count: <strong>${n}</strong></p>
-      <p class="askScore">${icon('Star',17)} Creativity points: <strong data-creativity>${askMore.total()}</strong></p></div>
+      <div class="explorerLevel"><h2>${tiers[currentTier(n)].title}</h2>
+        <p class="animalCount">${icon('PawPrint',17)} <strong>${n}/${catalog.length}</strong> stamps</p>
+        <p class="askScore">${icon('Star',17)} <strong data-creativity>${askMore.total()}</strong> creativity points</p>
+      </div>
       ${levelProgress(n)}
       ${next?`<a class="btn gold" href="#mission/${next.id}">${n?'Next mission':'Start mission'} ${icon('ArrowRight')}</a>`:'<a class="btn gold" href="#map">'+icon('Globe2',22)+' World map '+icon('ArrowRight')+'</a>'}
     </div>
     ${next?mapInvite():''}
     ${badgeBook()}
     <h2>Creature stamps</h2>
-    <p>${n===catalog.length?'Tap a stamp to visit again.':mapUnlocked()?`${n} of ${catalog.length} collected. Finish a mission for a stamp. Tap a stamp to play in 3D.`:'Finish a mission to earn a stamp. Each animal counts once.'}</p>
     <div class="stamps">${catalog.map(passportStamp).join('')}</div>
   </section>`
 }
@@ -495,9 +492,14 @@ const steps = ['Fun fact 1','Fun fact 2','Fun fact 3','Watch closely','Science l
 const forward = ['Next fact','Next fact','See it in action','How it works','Take the quiz']
 function mission(a,earnedStamp){
   const done = step === steps.length
-  const unlockMap = earnedStamp && animalCount()===tiers[2].at
+  const count=animalCount()
+  const tier=currentTier(count)
+  const promotion=earnedStamp&&tiers[tier].at===count
+  const complete=earnedStamp&&count===catalog.length
   const [title,body] = step<3 ? a.facts[step] : step===3 ? ['Watch closely',a.watch] :
-    step===4 ? a.lab : step===5 ? [a.quiz[0],''] : ['Mission complete!',a.name+' stamp collected!']
+    step===4 ? a.lab : step===5 ? [a.quiz[0],''] :
+    promotion ? [tiers[tier].title,''] : complete ? [`All ${count} stamps collected!`,''] : ['Mission complete!','']
+  const result=promotion?tierName(tier)+' unlocked!':earnedStamp?'Stamp collected!':tiers[tier].title
   const offset = (catalog.indexOf(a)+1)%3
   const choices = [0,1,2].map(i=>(i+offset)%3)
   const images=album(a.id)
@@ -510,22 +512,15 @@ function mission(a,earnedStamp){
     <article class="lesson ${done?'celebrate':''} ${step===3?'movie':''} ${step===5?'test':''}">
       <div class="lessonImage">${image}</div>
       <div class="lessonText">
-        <div class="kicker">${icon(done?'Medal':step<3?'Zap':step===3?'Eye':step===4?'FlaskConical':'CircleHelp',20)}${done?'Explorer passport':steps[step]+' · '+(step+1)+' / 6'}</div>
+        <div class="kicker">${icon(done?'Medal':step<3?'Zap':step===3?'Eye':step===4?'FlaskConical':'CircleHelp',20)}${done?result:steps[step]+' · '+(step+1)+' / 6'}</div>
         <h1>${title}</h1>
         ${body?'<p>'+body+'</p>':''}
         ${step===3?videoInfo(a):''}
         ${step===5?`<div class="answers">${choices.map((v,i)=>`<button data-act="answer" data-id="${v}"><b>${'ABC'[i]}</b>${a.quiz[v+1]}</button>`).join('')}</div><div role="status" id="response"></div>`:''}
         ${done?habitatButton(a)+askMore.button(a,true):''}
-        ${earnedStamp&&animalCount()===tiers[3].at?`<div class="mapReward"><h2>Tier 3 unlocked!</h2>
-          <p>Meet a second animal in every region.</p>
-          <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
-        ${earnedStamp&&animalCount()===catalog.length?'<div class="mapReward"><h2>All 24 stamps collected!</h2><p>Every 3D habitat is yours to explore.</p></div>':''}
-        ${earnedStamp&&animalCount()===tiers[1].at?`<div class="mapReward"><h2>Tier 1 unlocked!</h2>
-          <p>Five new animals are ready to explore.</p>
-          <a class="btn gold" href="#explore">Meet them ${icon('ArrowRight',20)}</a></div>`:''}
-        ${unlockMap?`<div class="mapReward"><h2>Tier 2 unlocked!</h2>
-          <p>You earned ${animals.length} stamps! Find your next animal on the world map.</p>
-          <a class="btn gold" href="#map">${icon('Globe2',22)} Open world map ${icon('ArrowRight',20)}</a></div>`:''}
+        ${promotion?`<div class="mapReward">
+          <a class="btn gold" href="${mapUnlocked()?'#map':'#explore'}">${mapUnlocked()?icon('Globe2',22)+' World map':'New animals'} ${icon('ArrowRight',20)}</a>
+        </div>`:''}
         ${done?`<div class="try"><strong>${icon('Lightbulb',19)} Try it yourself</strong><p>${a.try}</p></div>
           <div class="actions"><a class="btn green" href="#passport">My passport ${icon('BookOpen',20)}</a>
           <a class="link" href="#animal/${a.id}">Learn more ${icon('ArrowRight',18)}</a></div>`:`
@@ -608,11 +603,10 @@ function settings(){
   </div>`,'settings')
 }
 function profile(){
-  modal(`<div class="dialogPad"><h2 id="dialogTitle">My explorer</h2>
+  modal(`<div class="dialogPad"><h2 id="dialogTitle">${tiers[currentTier(animalCount())].title}</h2>
     <p>Pick a buddy</p>
     <div class="buddies">${['ranger',...animals.map(a=>a.id)].map(id=>`<button class="avatar" data-act="buddy" aria-label="${byId(id)?.name||'Red panda ranger'}" data-id="${id}" aria-pressed="${id===state.avatar}">${picture(byId(id))}</button>`).join('')}</div>
     <label class="switch"><input id="auto" type="checkbox" ${state.auto?'checked':''}> Read mission steps aloud</label>
-    <p class="note">Tap the speaker to hear a page. Voices depend on your device.</p>
     <button data-act="credits" class="link">${icon('Info',19)} Grown-ups &amp; credits</button>
     <button data-act="close" class="btn green">Done ${icon('Check',21)}</button></div>`)
 }
@@ -664,13 +658,13 @@ function speak(text){
   }
   const narrator = window.speechSynthesis
   const lesson = $('.lessonText')
-  const content = text || (lesson ? current.name+'. '+[...lesson.querySelectorAll('h1, h2, p, .answers button, #response')].filter(el=>el.offsetHeight).map(el=>el.innerText).join('. ') :
+  const content = text || (lesson ? current.name+'. '+[...lesson.querySelectorAll('.celebrate .kicker, h1, h2, p, .answers button, #response')].filter(el=>el.offsetHeight).map(el=>el.innerText).join('. ') :
     page==='story'?[current.name,current.species,current.organization,current.title,...current.story,current.question,$('.storyBody details[open]')?current.answer:''].join('. '):
     page==='today'?today.name+'. '+today.hook+' Start mission or watch video. Explore rescue stories about '+rescues.map(r=>r.name).join(', ')+'. Tomorrow’s mystery. '+tomorrow.clue:
     page==='animal'?current.name+'. '+current.hook+' '+[...document.querySelectorAll('.dossier details[open]')].map(el=>el.innerText).join(' '):
-    page==='map' ? ['World map. Tap a place to meet a new animal.', $('.pickText').innerText].join('. '):
+    page==='map' ? ['World map', $('.pickText').innerText].join('. '):
     page==='passport' ? $('.passportTop').innerText:
-    [$('h1').innerText,...filteredAnimals().map(a=>a.name+(unlocked(a)?'':', unlocks at '+unlockAt.get(a.id)+' animals')),$('.empty')?.innerText].filter(Boolean).join('. '))
+    [$('h1').innerText,...filteredAnimals().map(a=>a.name+(unlocked(a)?'':', unlocks at '+unlockAt.get(a.id)+' stamps')),$('.empty')?.innerText].filter(Boolean).join('. '))
   const u = new SpeechSynthesisUtterance(content)
   voice=u
   u.lang='en-US'

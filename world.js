@@ -148,12 +148,11 @@ function currentPick(){
 }
 function mapInvite(){
   if(!mapUnlocked())return ''
-  return `<a href="#map" class="mapInvite">${icon('Globe2',36)}<span><strong>World map</strong>Find your next animal</span>${icon('ArrowRight')}</a>`
+  return `<a href="#map" class="mapInvite">${icon('Globe2',36)}<strong>World map</strong>${icon('ArrowRight')}</a>`
 }
 function mapView(){
   return `<section class="atlas">
     <h1>World map</h1>
-    <p>Tap a place to meet a new animal.</p>
     <div class="mapAndPick">
       <div class="world" role="group" aria-label="Choose a region">
         ${worldArt()}
@@ -182,7 +181,7 @@ function showPick(pick){
         <p class="pickPlace">${icon('MapPin',16)} ${pick.region} · ${pick.place}</p>
         <p>${pick.fact}</p>
       </div>
-      ${stamped(pick)?`<div class="pickCollected">${icon('CheckCircle2',20)} Stamp collected · ${animalCount()} of ${catalog.length}</div>`:''}
+      ${stamped(pick)?`<div class="pickCollected">${icon('CheckCircle2',20)} Stamp collected</div>`:''}
       ${action(pick,'green')}
       ${habitatButton(pick)}
       <button class="link" data-act="another">${icon('RefreshCw',19)} Another animal</button>

@@ -54,14 +54,15 @@ Here’s the puzzle we want to solve. “What if Duncan dug under the fence?” 
 
 Start with five animals in [Explore](https://neeliemarmarchi.github.io/Critterpedia/#explore). Follow the clues, watch the wildlife clip and try the quiz. A wrong answer gets you a hint. A correct answer lets you **collect a stamp**.
 
-| Stamps in [your Passport](https://neeliemarmarchi.github.io/Critterpedia/#passport) | What opens up |
-| --- | --- |
-| **5** | Five more animals, including the peacock mantis shrimp. |
-| **10** | The world map, with a mission in each of seven regions. |
-| **15** | A second animal in every region. Pick Africa and tap **Another animal** to switch between the fennec fox and the giraffe. |
+| Stamps in [your Passport](https://neeliemarmarchi.github.io/Critterpedia/#passport) | Title | What opens up |
+| --- | --- | --- |
+| **0** | Rookie Explorer | Your first five missions. |
+| **5** | Junior Explorer | Five more animals, including the peacock mantis shrimp. |
+| **10** | Senior Explorer | The world map, with a mission in each of seven regions. |
+| **15** | Grand Master | A second animal in every region. Pick Africa and tap **Another animal** to switch between the fennec fox and the giraffe. |
 
 <p align="center">
-  <img src="docs/screenshots/passport.png" width="31%" alt="Passport with 15 animal stamps, five creativity points and all three tiers unlocked.">
+  <img src="docs/screenshots/passport.png" width="31%" alt="Grand Master Passport with 15 stamps, five creativity points and two badges.">
   <img src="docs/screenshots/world-map.png" width="31%" alt="Africa on the world map with the giraffe mission ready to start.">
   <img src="docs/screenshots/giraffe.png" width="31%" alt="A giraffe looking for three butterflies on a 3D quest in the grassland.">
 </p>

@@ -180,7 +180,6 @@ dialog::backdrop{background:#0428209e;backdrop-filter:blur(6px)}
 .buddies .avatar[aria-pressed=true]{outline:4px solid var(--leaf);outline-offset:2px}
 .switch{gap:10px;cursor:pointer;font-weight:850;min-height:44px}
 .switch input{width:22px;height:22px;accent-color:var(--leaf);margin:0}
-.dialogPad .note{font-size:15px;color:var(--muted);margin:0 0 4px}
 #message:not(:empty){position:fixed;z-index:10;bottom:calc(30px + var(--bottom));left:50%;transform:translateX(-50%);padding:10px 19px;border-radius:26px;width:max-content;max-width:90%;background:#0b4437;color:white;box-shadow:0 4px 16px #0002;text-align:center;pointer-events:none}
 @keyframes pop{0%{scale:.8}65%{scale:1.12}100%{scale:1}}
 @media(hover:hover){
@@ -516,12 +515,12 @@ img.art{image-rendering:auto}
 /* Larger reading type with room for wrapping, including long animal names. */
 .bigText body{font-size:1.3rem}
 .bigText :is(.feature p,.lessonText p,.storyBody p,.try p,.mystery p,.passportTop p,.weekPanel p,.storyLink p,
-  .dialogPad p,.dialogPad .note,.transcript p,.transcript small,.storyLink small,.storyTitle small,.viewer small,
+  .dialogPad p,.transcript p,.transcript small,.storyLink small,.storyTitle small,.viewer small,
   .preference small,.stamp,.answers button,.dossier summary,.storyBody summary,.link,.btn,.filters button,input[type=search]){
   font-size:1.22rem
 }
 .bigText :is(.lessonText p,.storyBody p,.dialogPad>p,.feature p,.answers button,.dossier summary,.preference strong){font-size:1.42rem}
-.bigText :is(.storyLink small,.preference small,.dialogPad .note,.transcript small,.storyTitle small,.viewer small,footer .link){font-size:1.1rem}
+.bigText :is(.storyLink small,.preference small,.transcript small,.storyTitle small,.viewer small,footer .link){font-size:1.1rem}
 .bigText .dialogPad h2{font-size:2.2rem}
 .bigText .settings{width:min(540px,100% - 24px)}
 .bigText .card .name{font-size:clamp(23px,2.2vw,30px)}
@@ -639,10 +638,9 @@ html.colorblind{
 .mapInvite strong{display:block;font:630 23px/1.15 var(--heading);color:var(--ink)}
 .mapInvite>.icon:last-child{margin-left:auto;stroke-width:3}
 .mapReward{margin-top:18px}
-.mapReward h2{font-size:26px;color:var(--leaf)}
-.mapReward p{margin:6px 0 15px}
+.mapReward .btn{width:100%}
 .mapReward .btn,.pickText .btn,.passportTop .btn{white-space:normal;max-width:100%;padding-block:10px}
-.atlas>p{margin:5px 0 20px}
+.atlas h1{margin-bottom:20px}
 .mapAndPick{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(330px,1fr);gap:24px;align-items:start}
 .world{position:relative;isolation:isolate;aspect-ratio:720/470;background:linear-gradient(#c4edf1,#9ae1e5 60%,#c7edee);border-radius:28px;box-shadow:0 4px #196f761c;container-type:inline-size}
 .oceans{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:hidden;border-radius:inherit}
@@ -687,8 +685,7 @@ html.colorblind{
 }
 @media(max-width:750px){
  .mapAndPick{gap:15px}
- .atlas h1{font-size:34px}
- .atlas>p{margin:2px 0 13px}
+ .atlas h1{font-size:34px;margin-bottom:13px}
  .world,#discovery{border-radius:21px}
  .mapInvite{margin-top:16px;gap:12px;padding:13px 16px}
  .mapInvite strong{font-size:21px}
@@ -703,7 +700,7 @@ html.colorblind{
  .pickText .btn{margin-top:11px}
  .pickText h2{font-size:26px}
  .world button span{border-radius:9px}
- .mapReward .btn{width:100%;padding-inline:12px;gap:8px}
+ .mapReward .btn{padding-inline:12px;gap:8px}
 }
 .colorblind .world{background:#c0e6ff}
 .colorblind .world .land{fill:#ffddab;stroke:white}
@@ -744,21 +741,19 @@ body:has(.atlas) #message:not(:empty){top:calc(12px + env(safe-area-inset-top,0p
 /* Passport milestones */
 .passportTop{flex-wrap:wrap;gap:20px 24px;padding:26px 30px}
 .passportTop .avatar{width:80px;height:80px}
-.explorerLevel p{font-size:19px;margin:4px 0 0;line-height:1.15}
-.explorerLevel strong{color:var(--gold);font:650 1.4em/1 var(--heading)}
+.explorerLevel p{display:flex;align-items:center;gap:6px;font-size:16px;margin:6px 0 0;line-height:1.2}
+.explorerLevel strong{color:var(--gold);font:620 1.18em/1 var(--heading)}
 .levelProgress{min-width:300px;flex:1;padding:0 8px}
 .levelTrack{position:relative;display:flex;justify-content:space-between;align-items:flex-start;--marker:62px}
 .trail{flex:1;height:9px;background:#0004;overflow:hidden;margin:16px calc(19px - var(--marker)/2) 0}
 .trail>div{background:var(--gold);height:100%;border-radius:0 6px 6px 0}
-.milestone{display:grid;justify-items:center;gap:5px;position:relative;width:var(--marker)}
+.milestone{display:grid;justify-items:center;gap:8px;position:relative;width:var(--marker)}
 .milestone span{border-radius:50%;height:40px;width:40px;display:grid;place-items:center;font:640 20px/1 var(--heading);background:#0a4737;color:#fff;border:2px solid #bbdbcf}
 .milestone b{font-weight:800;font-size:15px;line-height:1.25}
-.milestone.upNext span{border-color:var(--gold);border-style:dashed}
+.milestone.currentRank span{outline:2px solid white;outline-offset:3px}
 .milestone.reached span{background:var(--gold);color:#153c30;border-color:var(--gold);box-shadow:0 3px 0 #0002}
 .milestone.reached .icon{fill:currentColor}
 .milestone.reached b{color:var(--gold)}
-.levelProgress p{font-weight:800;text-align:center;margin:14px auto 0;font-size:16px;line-height:1.35;text-wrap:balance}
-.levelProgress p .icon{vertical-align:-2px;margin-right:3px}
 .bigText .milestone b{font-size:17px}
 .colorblind .milestone:not(.reached) span{background:#072a4b}
 .colorblind .milestone.reached span{color:#102845}
@@ -777,10 +772,8 @@ body:has(.atlas) #message:not(:empty){top:calc(12px + env(safe-area-inset-top,0p
  .passportTop .btn{grid-column:1/-1;width:min(100%,410px);margin:0 auto}
  .levelProgress{min-width:0;width:min(100%,440px);padding:0}
  .levelTrack{--marker:56px}
- .passportTop .explorerLevel p{font-size:18px;margin:4px 0 0}
- .levelProgress p{font-size:15px;margin-top:11px}
+ .passportTop .explorerLevel p{font-size:15px;margin:6px 0 0}
  .bigText .passportTop .explorerLevel p{font-size:21px}
- .bigText .passportTop .levelProgress p{font-size:18px}
 }
 @media(max-width:389px){
  .passportTop{padding:16px 13px 20px;gap:16px 12px}
@@ -899,7 +892,6 @@ dialog.habitat{
 .askShort>.icon{width:18px}
 .lessonText .askShort{margin:14px 0 0;width:100%;padding-right:20px}
 .askScore .icon,.askPrize .icon,.askChallenge .icon{fill:var(--gold);stroke:currentColor}
-.explorerLevel .askScore{font-size:16px;gap:5px;flex-wrap:wrap;margin-top:7px}
 .askDialog{width:min(494px,100% - 24px);max-height:92dvh;background:var(--white);overflow-wrap:anywhere}
 .askPad{padding:25px}
 .askHeading{padding-right:40px;gap:14px;margin-bottom:20px}
@@ -960,10 +952,10 @@ dialog.habitat{
 .awardTabs b{font-size:.85em;background:#0001;border-radius:22px;padding:2px 7px}
 .awardTabs [aria-pressed=true]{background:var(--leaf);color:white}
 .awardTabs [aria-pressed=true] b{background:#fff2}
-.badgeBook p{color:var(--muted);font-size:16px;margin:12px 0}
-.badgeBook p strong{color:var(--ink)}
 .awardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-height:375px;overflow:auto;padding:4px}
-.awardTile{padding:14px;font:560 18px/1.12 var(--heading);background:var(--paper);text-align:left;border-radius:18px;gap:14px}
+.awardTile{padding:12px;font:560 18px/1.12 var(--heading);background:var(--paper);text-align:left;border-radius:18px;gap:12px}
+.awardTile>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.awardTile>.icon{margin-left:auto;color:var(--leaf)}
 .awardTile:hover{box-shadow:inset 0 0 0 2px var(--leaf)}
 .awardTile small{display:block;color:var(--leaf);font:800 14px/1.2 Nunito;margin-top:5px}
 .awardTile.awarded{background:#fff3c8}.awardTile.claimable{background:var(--gold)}
@@ -973,12 +965,12 @@ dialog.habitat{
 .rosette:after{left:50%;transform:rotate(-20deg)}
 .rosette span{position:absolute;bottom:-7px;right:-7px;color:var(--ink);display:grid;place-items:center;width:28px;height:28px;background:var(--gold);border:2px solid var(--white);border-radius:50%}
 .awardTile:not(.awarded,.claimable) .rosette{filter:grayscale(1);opacity:.64}
-.bigText .awardTile,.bigText .badgeBook p{font-size:20px}
+.bigText .awardTile{font-size:20px}
 @media(max-width:600px){
   .bookTitle h2{font-size:24px}.bookTitle strong{font-size:15px}
   .awardTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-  .awardTabs button{flex-flow:column;font-size:15px;padding:7px 2px;gap:3px;border-radius:14px}
-  .awardTabs b{display:none}.awardTabs .icon{height:18px}
+  .awardTabs button{flex-flow:column;font-size:15px;padding:7px 1px;gap:3px;border-radius:14px}
+  .awardTabs b{font-size:13px;padding:1px 6px}.awardTabs .icon{height:18px}
   .awardGrid{max-height:324px}
 }
 /* Habitat HUD */
