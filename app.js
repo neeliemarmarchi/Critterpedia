@@ -30,10 +30,10 @@ function applyPreferences(){
 // All progress comes from distinct animal stamps, including those from older versions.
 // Each region has a first discovery at 10 and another at 15.
 const tiers = [
-  {at:0, title:'Rookie Explorer', list:animals.slice(0,5)},
-  {at:5, title:'Junior Explorer', list:animals.slice(5)},
-  {at:10, title:'Senior Explorer', list:mapAnimals.filter(a=>a.firstInRegion)},
-  {at:15, title:'Grand Master', list:mapAnimals.filter(a=>!a.firstInRegion)}
+  {at:0, label:'Rookie', title:'Rookie Explorer', list:animals.slice(0,5)},
+  {at:5, label:'Junior', title:'Junior Explorer', list:animals.slice(5)},
+  {at:10, label:'Senior', title:'Senior Explorer', list:mapAnimals.filter(a=>a.firstInRegion)},
+  {at:15, label:'Grand', title:'Grand Master', list:mapAnimals.filter(a=>!a.firstInRegion)}
 ]
 const catalog=tiers.flatMap(t=>t.list)
 const unlockAt=new Map(tiers.flatMap(t=>t.list.map(a=>[a.id,t.at])))
@@ -425,14 +425,14 @@ function levelProgress(n){
   const max=tiers.at(-1).at
   return `<div class="levelProgress">
     <div class="levelTrack" role="progressbar" aria-label="Tier progress" aria-valuemin="0" aria-valuemax="${max}"
-      aria-valuenow="${Math.min(n,max)}" aria-valuetext="${tierName(current)}, ${tiers[current].title}, ${n} stamps">
+      aria-valuenow="${Math.min(n,max)}" aria-valuetext="${tiers[current].title}, ${n} stamps">
       ${tiers.map((tier,i)=>{
         const previous=tiers[i-1]?.at
         const fill=i?Math.max(0,Math.min(1,(n-previous)/(tier.at-previous))):0
         return `${i?`<div class="trail"><div style="width:${fill*100}%"></div></div>`:''}
           <div class="milestone ${n>=tier.at?'reached':''} ${i===current?'currentRank':''}">
             <span>${tier.at||icon('PawPrint',20)}</span>
-            <b>${tierName(i)}</b>
+            <b>${tier.label}</b>
           </div>`
       }).join('')}
     </div>
