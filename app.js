@@ -752,6 +752,10 @@ function render(){
     onNextPassport=false
     $('#badges').scrollIntoView({block:'start'})
   }
+  if(route==='settings'){
+    history.replaceState(history.state,'','#today')
+    settings()
+  }
   if(openAsk&&(page==='animal'||page==='story')){
     history.replaceState(history.state,'','#'+page+'/'+current.id)
     askMore.open(current)
